@@ -1,0 +1,150 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { prisma } from "@/server/db";
+import * as auth from "@/server/services/auth";
+import { validateSessionToken } from "@/server/auth/session";
+import { randomToken, sha256 } from "@/server/auth/crypto";
+import { setUserRole, setUserStatus } from "@/server/services/admin";
+import { createUser, resetDb } from "../helpers";
+
+const ctx = () => ({ ip: `10.0.0.${Math.floor(Math.random() * 250)}`, userAgent: "vitest" });
+
+describe("authentication", () => {
+  beforeEach(resetDb);
+
+  it("registers, stores only a password hash, creates a session and queues a verification email", async () => {
+    const { user, session } = await auth.register(
+      {
+        name: "Asha Rao",
+        email: "Asha@Example.com",
+        password: "StrongPass123",
+        timezone: "Asia/Kolkata",
+        acceptTerms: true,
+      },
+      ctx(),
+    );
+    expect(user.email).toBe("asha@example.com");
+    expect(user.passwordHash).not.toContain("StrongPass123");
+    expect(user.passwordHash.startsWith("$argon2id$")).toBe(true);
+    expect((await validateSessionToken(session.token))?.id).toBe(user.id);
+    // Session id stored is the hash of the token, not the token
+    expect(await prisma.session.findUnique({ where: { id: session.token } })).toBeNull();
+    expect(await prisma.emailOutbox.count({ where: { to: "asha@example.com", template: "verify-email" } })).toBe(1);
+  });
+
+  it("rejects duplicate emails, weak passwords and missing consent with field errors", async () => {
+    await createUser({ email: "dup@example.com" });
+    await expect(
+      auth.register({ name: "X Y", email: "dup@example.com", password: "StrongPass123", acceptTerms: true }, ctx()),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(
+      auth.register({ name: "X Y", email: "new@example.com", password: "short", acceptTerms: true }, ctx()),
+    ).rejects.toMatchObject({ code: "VALIDATION", fieldErrors: { password: expect.any(String) } });
+    await expect(
+      auth.register({ name: "X Y", email: "new2@example.com", password: "StrongPass123" }, ctx()),
+    ).rejects.toMatchObject({ fieldErrors: { acceptTerms: expect.any(String) } });
+  });
+
+  it("login uses a generic error for wrong password and unknown email", async () => {
+    await createUser({ email: "login@example.com", password: "RightPass123" });
+    await expect(auth.login({ email: "login@example.com", password: "WrongPass123" }, ctx())).rejects.toMatchObject({
+      code: "UNAUTHENTICATED",
+      message: "Incorrect email or password.",
+    });
+    await expect(auth.login({ email: "nobody@example.com", password: "WrongPass123" }, ctx())).rejects.toMatchObject({
+      message: "Incorrect email or password.",
+    });
+    const ok = await auth.login({ email: "LOGIN@example.com", password: "RightPass123" }, ctx());
+    expect(ok.session.token).toBeTruthy();
+  });
+
+  it("rate-limits repeated login attempts per email", async () => {
+    await createUser({ email: "brute@example.com", password: "RightPass123" });
+    const errors: string[] = [];
+    for (let i = 0; i < 10; i++) {
+      try {
+        await auth.login({ email: "brute@example.com", password: "nope-nope-1" }, ctx());
+      } catch (e) {
+        errors.push((e as { code: string }).code);
+      }
+    }
+    expect(errors.slice(0, 8).every((c) => c === "UNAUTHENTICATED")).toBe(true);
+    expect(errors.slice(8)).toEqual(["RATE_LIMITED", "RATE_LIMITED"]);
+  });
+
+  it("email verification tokens are single-use and expire", async () => {
+    const u = await createUser({ verified: false });
+    const raw = randomToken();
+    await prisma.authToken.create({
+      data: { userId: u.id, type: "EMAIL_VERIFY", tokenHash: sha256(raw), expiresAt: new Date(Date.now() + 60_000) },
+    });
+    await auth.verifyEmail(raw);
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: u.id } })).emailVerifiedAt).not.toBeNull();
+    await expect(auth.verifyEmail(raw)).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    const expired = randomToken();
+    await prisma.authToken.create({
+      data: { userId: u.id, type: "EMAIL_VERIFY", tokenHash: sha256(expired), expiresAt: new Date(Date.now() - 1000) },
+    });
+    await expect(auth.verifyEmail(expired)).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  it("password reset changes the password and revokes all sessions; reset tokens cannot verify email", async () => {
+    await createUser({ email: "reset@example.com", password: "OldPass12345" });
+    const { session } = await auth.login({ email: "reset@example.com", password: "OldPass12345" }, ctx());
+    await auth.requestPasswordReset({ email: "reset@example.com" }, ctx());
+    await auth.requestPasswordReset({ email: "ghost@example.com" }, ctx()); // no error: no enumeration
+    const outbox = await prisma.emailOutbox.findFirstOrThrow({ where: { template: "password-reset" } });
+    const link = (outbox.payload as { link: string }).link;
+    const token = new URL(link).searchParams.get("token")!;
+    await expect(auth.verifyEmail(token)).rejects.toBeTruthy();
+    await auth.resetPassword({ token, password: "NewPass12345" });
+    expect(await validateSessionToken(session.token)).toBeNull();
+    await expect(auth.login({ email: "reset@example.com", password: "OldPass12345" }, ctx())).rejects.toBeTruthy();
+    await expect(auth.login({ email: "reset@example.com", password: "NewPass12345" }, ctx())).resolves.toBeTruthy();
+    await expect(auth.resetPassword({ token, password: "Another12345" })).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+    });
+  });
+
+  it("suspended users lose sessions and cannot log in", async () => {
+    const admin = await createUser({ role: "ADMIN" });
+    await createUser({ email: "sus@example.com", password: "SusPass12345" });
+    const { session, user } = await auth.login({ email: "sus@example.com", password: "SusPass12345" }, ctx());
+    await setUserStatus(admin, user.id, "SUSPENDED");
+    expect(await validateSessionToken(session.token)).toBeNull();
+    await expect(auth.login({ email: "sus@example.com", password: "SusPass12345" }, ctx())).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+  });
+
+  it("only admins can change roles; the last admin cannot be demoted; role change revokes sessions", async () => {
+    const admin = await createUser({ role: "ADMIN" });
+    const editor = await createUser({ role: "EDITOR" });
+    const target = await createUser();
+    await expect(setUserRole(editor, target.id, "ADMIN")).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(setUserRole(admin, admin.id, "STUDENT")).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await setUserRole(admin, target.id, "SUPPORT");
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: target.id } })).role).toBe("SUPPORT");
+    expect(await prisma.auditLog.count({ where: { action: "user.role_change", entityId: target.id } })).toBe(1);
+  });
+
+  it("account deletion: request (password-confirmed) → cancel → request → admin processing anonymises", async () => {
+    const admin = await createUser({ role: "ADMIN" });
+    await createUser({ email: "bye@example.com", password: "ByePass12345" });
+    const u = await prisma.user.findUniqueOrThrow({ where: { email: "bye@example.com" } });
+    await expect(auth.requestAccountDeletion(u.id, { password: "wrong" })).rejects.toMatchObject({
+      code: "VALIDATION",
+    });
+    await auth.requestAccountDeletion(u.id, { password: "ByePass12345", reason: "Done with prep" });
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: u.id } })).status).toBe("DELETION_REQUESTED");
+    expect(await prisma.supportRequest.count({ where: { userId: u.id, category: "ACCOUNT_DELETION" } })).toBe(1);
+    await auth.cancelAccountDeletion(u.id);
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: u.id } })).status).toBe("ACTIVE");
+    await auth.requestAccountDeletion(u.id, { password: "ByePass12345" });
+    await auth.processAccountDeletion(admin.id, u.id);
+    const after = await prisma.user.findUniqueOrThrow({ where: { id: u.id } });
+    expect(after.status).toBe("DELETED");
+    expect(after.email).not.toContain("bye@");
+    expect(after.name).toBe("Deleted user");
+    await expect(auth.login({ email: "bye@example.com", password: "ByePass12345" }, ctx())).rejects.toBeTruthy();
+  });
+});

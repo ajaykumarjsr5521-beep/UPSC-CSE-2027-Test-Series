@@ -1,0 +1,38 @@
+# Example single-host production deployment. Put a TLS-terminating reverse proxy (Caddy/Nginx/
+# a cloud load balancer) in front of `app`. Provide secrets via an env file that is NOT committed.
+services:
+  app:
+    build: .
+    env_file: .env.production
+    environment:
+      NODE_ENV: production
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  db:
+    image: postgres:16-alpine
+    env_file: .env.production.db
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+  # Scheduler: calls the cron endpoints. Replace with your platform's cron if available.
+  cron:
+    image: curlimages/curl:8.10.1
+    env_file: .env.production
+    depends_on: [app]
+    restart: unless-stopped
+    entrypoint: >
+      sh -c 'while true; do
+        for j in outbox finalize-attempts; do curl -fsS -X POST -H "Authorization: Bearer $$CRON_SECRET" http://app:3000/api/cron/$$j >/dev/null || true; done;
+        if [ $$(( $$(date +%M) % 15 )) -eq 0 ]; then
+          for j in reminders reconcile-payments; do curl -fsS -X POST -H "Authorization: Bearer $$CRON_SECRET" http://app:3000/api/cron/$$j >/dev/null || true; done;
+        fi;
+        if [ "$$(date +%H%M)" = "0300" ]; then curl -fsS -X POST -H "Authorization: Bearer $$CRON_SECRET" http://app:3000/api/cron/cleanup >/dev/null || true; fi;
+        sleep 60; done'
+volumes:
+  pgdata:
