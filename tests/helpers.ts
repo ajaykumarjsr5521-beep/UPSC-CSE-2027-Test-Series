@@ -1,4 +1,4 @@
-import type { Prisma, Role, TabSwitchPolicy, TestAccess } from "@prisma/client";
+import type { Prisma, Role, TabSwitchPolicy, TestAccess } from "@/generated/prisma/client";
 import { prisma } from "@/server/db";
 import type { SessionUser } from "@/server/auth/session";
 import { hashPassword } from "@/server/auth/password";

@@ -1,4 +1,4 @@
-import type { LeaderboardSetting } from "@prisma/client";
+import type { LeaderboardSetting } from "@/generated/prisma/client";
 import { prisma } from "../db";
 import { assignRanks, publicName } from "../tests/ranking";
 import { num } from "@/lib/format";

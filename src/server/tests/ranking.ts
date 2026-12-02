@@ -1,4 +1,4 @@
-import type { RankingRule, TieHandling } from "@prisma/client";
+import type { RankingRule, TieHandling } from "@/generated/prisma/client";
 
 export type RankEntry = {
   userId: string;

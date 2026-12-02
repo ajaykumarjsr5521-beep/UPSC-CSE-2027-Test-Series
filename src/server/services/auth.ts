@@ -1,5 +1,5 @@
 import { z } from "@/lib/zod";
-import type { AuthTokenType } from "@prisma/client";
+import type { AuthTokenType } from "@/generated/prisma/client";
 import { prisma } from "../db";
 import { AppError, parseOrThrow } from "../errors";
 import { hashPassword, verifyPassword, dummyVerify } from "../auth/password";

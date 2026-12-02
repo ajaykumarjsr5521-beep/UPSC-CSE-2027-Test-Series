@@ -1,5 +1,5 @@
 import { z } from "@/lib/zod";
-import type { Order, PaymentStatus } from "@prisma/client";
+import type { Order, PaymentStatus } from "@/generated/prisma/client";
 import { prisma, type Tx } from "../db";
 import { AppError, logUnexpected, notFound, parseOrThrow } from "../errors";
 import type { SessionUser } from "../auth/session";

@@ -1,6 +1,6 @@
 import { z } from "@/lib/zod";
 import { parseDateInput } from "@/lib/time";
-import type { OrderStatus, Prisma, Role, SupportStatus } from "@prisma/client";
+import type { OrderStatus, Prisma, Role, SupportStatus } from "@/generated/prisma/client";
 import { prisma } from "../db";
 import { AppError, notFound, parseOrThrow } from "../errors";
 import type { SessionUser } from "../auth/session";

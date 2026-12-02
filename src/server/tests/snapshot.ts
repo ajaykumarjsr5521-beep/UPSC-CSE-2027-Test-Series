@@ -1,4 +1,4 @@
-import type { Difficulty, Paper, TestFormat } from "@prisma/client";
+import type { Difficulty, Paper, TestFormat } from "@/generated/prisma/client";
 
 /**
  * Immutable, versioned test content captured at publish time.

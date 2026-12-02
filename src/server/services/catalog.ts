@@ -1,4 +1,4 @@
-import type { Difficulty, Prisma, Test, TestFormat, TestSeries } from "@prisma/client";
+import type { Difficulty, Prisma, Test, TestFormat, TestSeries } from "@/generated/prisma/client";
 import { prisma, type Tx } from "../db";
 import type { SessionUser } from "../auth/session";
 import { can } from "../auth/permissions";

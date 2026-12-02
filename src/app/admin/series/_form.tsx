@@ -1,4 +1,4 @@
-import type { TestSeries } from "@prisma/client";
+import type { TestSeries } from "@/generated/prisma/client";
 import { ActionForm, Field, SubmitButton } from "@/components/form";
 import type { ActionResult } from "@/lib/action";
 import { opts, toIstInput } from "../_lib/util";

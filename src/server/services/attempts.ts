@@ -1,5 +1,5 @@
 import { z } from "@/lib/zod";
-import type { AttemptEventType, AttemptMode, Prisma, SubmitReason } from "@prisma/client";
+import type { AttemptEventType, AttemptMode, Prisma, SubmitReason } from "@/generated/prisma/client";
 import { prisma } from "../db";
 import { AppError, notFound, parseOrThrow } from "../errors";
 import type { SessionUser } from "../auth/session";

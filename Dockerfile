@@ -1,8 +1,9 @@
 # Production image (Next.js standalone output). Build: docker build -t upsc-test-series .
 FROM node:22-bookworm-slim AS deps
 WORKDIR /app
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json prisma.config.ts ./
 COPY prisma ./prisma
+# postinstall runs `prisma generate` (ADR-0013); it needs the schema and config, not a database.
 RUN npm ci
 
 FROM node:22-bookworm-slim AS build
@@ -10,7 +11,17 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npx prisma generate && npm run build
+# `npm run build` = prisma generate && next build. The generated client and the pg adapter are traced into
+# .next/standalone like any other server dependency.
+RUN npm run build
+
+# The Prisma CLI, used only for `migrate deploy` at start-up, installed by itself at the exact lockfile version
+# (Prisma 7's CLI has its own dependency tree, so copying node_modules/prisma alone is not enough).
+FROM node:22-bookworm-slim AS migrator
+WORKDIR /opt/prisma-cli
+COPY package-lock.json /tmp/package-lock.json
+RUN v=$(node -p "require('/tmp/package-lock.json').packages['node_modules/prisma'].version") \
+  && npm init -y >/dev/null && npm install --omit=dev --no-audit --no-fund "prisma@$v" && rm /tmp/package-lock.json
 
 FROM node:22-bookworm-slim AS runner
 WORKDIR /app
@@ -20,11 +31,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-cert
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/prisma ./prisma
-COPY --from=build /app/node_modules/.prisma ./node_modules/.prisma
-COPY --from=build /app/node_modules/prisma ./node_modules/prisma
-COPY --from=build /app/node_modules/@prisma ./node_modules/@prisma
+COPY --from=build /app/prisma.config.ts ./prisma.config.ts
+COPY --from=migrator /opt/prisma-cli /opt/prisma-cli
 USER app
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 # Apply pending migrations, then start. (Run migrations as a separate release step if you scale horizontally.)
-CMD ["sh", "-c", "node node_modules/prisma/build/index.js migrate deploy && node server.js"]
+CMD ["sh", "-c", "node /opt/prisma-cli/node_modules/prisma/build/index.js migrate deploy && node server.js"]

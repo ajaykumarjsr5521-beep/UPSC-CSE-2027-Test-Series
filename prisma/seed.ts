@@ -3,7 +3,9 @@
  * All questions are ORIGINAL SAMPLE content (isSample = true).
  * Demo accounts are created only outside production.
  */
-import { PrismaClient, type Prisma } from "@prisma/client";
+import "../scripts/lib/load-env"; // must run before ../src/server/db creates the client (ADR-0013)
+import type { Prisma } from "@/generated/prisma/client";
+import { prisma } from "../src/server/db";
 import { hash } from "@node-rs/argon2";
 import { SYLLABUS, type SeedQuestion } from "./seed-data/types";
 import { humanitiesQuestions } from "./seed-data/questions-humanities";
@@ -14,7 +16,6 @@ import { buildSnapshot } from "../src/server/services/content";
 import { finalizeAttempt } from "../src/server/services/attempts";
 import { localDateKey, dateKeyToUtcDate, addDaysToKey } from "../src/lib/time";
 
-const prisma = new PrismaClient();
 const isProd = process.env.NODE_ENV === "production";
 const DAY = 86400_000;
 const hashPw = (p: string) => hash(p, { memoryCost: 19456, timeCost: 2, parallelism: 1, outputLen: 32 });

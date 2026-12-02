@@ -1,4 +1,4 @@
-import type { StudySchedule } from "@prisma/client";
+import type { StudySchedule } from "@/generated/prisma/client";
 import { ActionForm, Field, SubmitButton } from "@/components/form";
 import type { ActionResult } from "@/lib/action";
 import { utcDateToKey } from "@/lib/time";

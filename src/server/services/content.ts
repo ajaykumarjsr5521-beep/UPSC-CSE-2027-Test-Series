@@ -1,6 +1,6 @@
 import { z } from "@/lib/zod";
 import { parseDateInput } from "@/lib/time";
-import type { ContentStatus, Prisma } from "@prisma/client";
+import type { ContentStatus, Prisma } from "@/generated/prisma/client";
 import { prisma, type Tx } from "../db";
 import { AppError, notFound, parseOrThrow } from "../errors";
 import type { SessionUser } from "../auth/session";

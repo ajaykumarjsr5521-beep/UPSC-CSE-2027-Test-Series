@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { RankingRule, TieHandling } from "@prisma/client";
+import type { RankingRule, TieHandling } from "@/generated/prisma/client";
 import { Alert, EmptyState } from "@/components/ui";
 import { formatDuration } from "@/lib/time";
 

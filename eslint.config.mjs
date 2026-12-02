@@ -6,7 +6,16 @@ import nextTs from "eslint-config-next/typescript";
 const ZOD_IMPORT = { name: "zod", message: 'Import { z } from "@/lib/zod" so the shared error map applies.' };
 
 const config = [
-  { ignores: [".next/**", "node_modules/**", "coverage/**", "next-env.d.ts", "prisma/migrations/**"] },
+  {
+    ignores: [
+      ".next/**",
+      "node_modules/**",
+      "coverage/**",
+      "next-env.d.ts",
+      "prisma/migrations/**",
+      "src/generated/**",
+    ],
+  },
   ...nextVitals,
   ...nextTs,
   {

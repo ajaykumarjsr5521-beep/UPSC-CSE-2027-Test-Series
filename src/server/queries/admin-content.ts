@@ -1,5 +1,5 @@
 import "server-only";
-import type { ContentStatus, Prisma, TestFormat } from "@prisma/client";
+import type { ContentStatus, Prisma, TestFormat } from "@/generated/prisma/client";
 import { prisma } from "@/server/db";
 
 /** Read-only queries for the admin content screens (series, tests, questions, patterns). */

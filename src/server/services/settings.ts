@@ -1,5 +1,5 @@
 import { z } from "@/lib/zod";
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "../db";
 import { parseOrThrow } from "../errors";
 import { audit } from "../audit";

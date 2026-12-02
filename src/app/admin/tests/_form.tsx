@@ -1,4 +1,4 @@
-import type { Test } from "@prisma/client";
+import type { Test } from "@/generated/prisma/client";
 import { ActionForm, Checkbox, Field, SubmitButton } from "@/components/form";
 import type { ActionResult } from "@/lib/action";
 import { PatternSelect, type PatternOption } from "../_components/pattern-select";

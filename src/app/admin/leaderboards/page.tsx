@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { LeaderboardSetting } from "@prisma/client";
+import type { LeaderboardSetting } from "@/generated/prisma/client";
 import { requirePagePermission } from "@/server/auth/current";
 import { listLeaderboardSettings } from "@/server/queries/admin-ops";
 import { listSeriesOptions, listTestOptions } from "@/server/queries/admin-content";

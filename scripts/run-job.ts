@@ -1,4 +1,5 @@
 /** CLI job runner: `npm run jobs:reminders`, `npm run jobs:outbox`, or `tsx scripts/run-job.ts <job>`. */
+import "./lib/load-env"; // must run before ../src/server/db creates the client (ADR-0013)
 import { JOBS, type JobName } from "../src/server/jobs";
 import { prisma } from "../src/server/db";
 
