@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: upsc
+          POSTGRES_PASSWORD: upsc_dev_password
+          POSTGRES_DB: upsc_test
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U upsc" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://upsc:upsc_dev_password@localhost:5433/upsc_test?schema=public
+      TEST_DATABASE_URL: postgresql://upsc:upsc_dev_password@localhost:5433/upsc_test?schema=public
+      APP_URL: http://localhost:3000
+      SESSION_SECRET: ci-only-session-secret-0123456789
+      SANDBOX_PAYMENT_SECRET: ci-only-sandbox-secret
+      CRON_SECRET: ci-only-cron-secret
+      EMAIL_TRANSPORT: console
+      PAYMENT_PROVIDER: sandbox
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx prisma validate
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - name: Docs check (ADRs, specs, work items, links)
+        run: npm run docs:check
+      - run: npm test
+      - name: Seed smoke test
+        run: npx prisma migrate deploy && npm run db:seed
+      - run: npm run build

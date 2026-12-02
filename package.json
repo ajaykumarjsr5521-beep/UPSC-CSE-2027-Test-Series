@@ -22,7 +22,8 @@
     "db:reset": "prisma migrate reset --force",
     "jobs:reminders": "tsx scripts/run-job.ts reminders",
     "jobs:outbox": "tsx scripts/run-job.ts outbox",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test"
+    "docs:check": "tsx scripts/check-docs.ts",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run docs:check && npm test"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

@@ -9,3 +9,6 @@ coverage
 next-env.d.ts
 *.tsbuildinfo
 .vercel
+.env.production
+.env.production.*
+CLAUDE.local.md
