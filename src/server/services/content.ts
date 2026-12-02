@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { parseDateInput } from "@/lib/time";
 import type { ContentStatus, Prisma } from "@prisma/client";
 import { prisma, type Tx } from "../db";

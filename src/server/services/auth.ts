@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import type { AuthTokenType } from "@prisma/client";
 import { prisma } from "../db";
 import { AppError, parseOrThrow } from "../errors";
@@ -27,7 +27,7 @@ export const registerSchema = z.object({
     .string()
     .default("Asia/Kolkata")
     .refine((tz) => isValidTimeZone(tz), "Invalid timezone."),
-  acceptTerms: z.literal(true, { errorMap: () => ({ message: "You must accept the terms and privacy policy." }) }),
+  acceptTerms: z.literal(true, { error: "You must accept the terms and privacy policy." }),
 });
 
 const TOKEN_TTL: Record<AuthTokenType, number> = {

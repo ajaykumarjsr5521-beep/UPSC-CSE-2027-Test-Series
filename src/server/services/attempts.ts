@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import type { AttemptEventType, AttemptMode, Prisma, SubmitReason } from "@prisma/client";
 import { prisma } from "../db";
 import { AppError, notFound, parseOrThrow } from "../errors";
@@ -27,7 +27,7 @@ const CLIENT_EVENTS = [
 
 const startSchema = z.object({
   mode: z.enum(["PRACTICE", "TIMED"]),
-  consent: z.literal(true, { errorMap: () => ({ message: "You must accept the exam integrity policy to begin." }) }),
+  consent: z.literal(true, { error: "You must accept the exam integrity policy to begin." }),
 });
 
 const ACCESS_MESSAGES: Record<string, string> = {

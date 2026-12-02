@@ -17,6 +17,8 @@ Short, dated entries. Format: **area — lesson** (date). Then why it matters an
 ## Dependencies
 
 - **deps — a plain `npm audit` gate is unusable while majors are pending** (2026-12-02). Most fixes for high advisories here require major upgrades (zod 4, Next 16, Prisma 7). `npm run audit:gate` blocks new findings while time-boxed allowlist entries track known ones. When you fix an advisory, delete its entry in the same PR; the gate fails on stale entries.
+- **deps — pin behaviour before a major upgrade** (2026-12-02). For zod 3 → 4, an inline-snapshot contract (field errors and parsed output of real schemas), committed before the upgrade, showed that only default wording changed and nothing else. Vitest writes inline snapshots unformatted; run Prettier on the test file before committing.
+- **zod 4 — flat ESLint config replaces rule options** (2026-12-02). Two blocks that both set `no-restricted-imports` don't merge; the later one wins for overlapping files. Shared entries (like `ZOD_IMPORT`) must be repeated in each block.
 - **deps — `@types/nodemailer` lags nodemailer** (2026-12-02). nodemailer 10 ships no types and `@types/nodemailer` is 8.x. It still matches our tiny API surface (`createTransport`, `sendMail`). If types break on a future bump, test SMTP for real against Mailpit before suppressing anything.
 
 ## Data and migrations

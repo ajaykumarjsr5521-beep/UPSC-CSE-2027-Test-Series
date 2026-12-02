@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import type { Order, PaymentStatus } from "@prisma/client";
 import { prisma, type Tx } from "../db";
 import { AppError, logUnexpected, notFound, parseOrThrow } from "../errors";

@@ -5,6 +5,9 @@ import { FlatCompat } from "@eslint/eslintrc";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const compat = new FlatCompat({ baseDirectory: __dirname });
 
+// WI-011: one zod entry point, so the zod-3-compatible error map is always installed.
+const ZOD_IMPORT = { name: "zod", message: 'Import { z } from "@/lib/zod" so the shared error map applies.' };
+
 const config = [
   { ignores: [".next/**", "node_modules/**", "coverage/**", "next-env.d.ts", "prisma/migrations/**"] },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
@@ -13,6 +16,11 @@ const config = [
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
       "no-console": ["warn", { allow: ["warn", "error", "info"] }],
     },
+  },
+  {
+    files: ["**/*.{ts,tsx,mjs}"],
+    ignores: ["src/lib/zod.ts"],
+    rules: { "no-restricted-imports": ["error", { paths: [ZOD_IMPORT] }] },
   },
   {
     // Layering (docs/process/PRINCIPLES.md §11, WI-009): pages, actions, route handlers and components
@@ -24,6 +32,7 @@ const config = [
         "error",
         {
           paths: [
+            ZOD_IMPORT, // flat config replaces (does not merge) rule options, so repeat it here
             {
               name: "@/server/db",
               message:

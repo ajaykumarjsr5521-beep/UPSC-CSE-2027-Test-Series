@@ -15,9 +15,9 @@ Ordered by priority, then by ID. Every work item file in this folder must appear
 | [WI-004](WI-004-legal-review-of-policies.md) | Legal review of terms, privacy, refund and integrity policies | Chore | P1 | Proposed | ADR-0010 |
 | [WI-005](WI-005-replace-sample-question-content.md) | Replace or review the sample question bank before launch | Chore | P1 | Proposed | — |
 | [WI-006](WI-006-load-test-exam-start-and-autosave.md) | Load-test a full-length mock start and autosave burst | Spike | P2 | Proposed | SPEC-001, ADR-0011 |
-| [WI-011](WI-011-migrate-zod-3-to-4.md) | Migrate zod 3 → 4 (fixes GHSA-mrhx-c7xc-m3w5) | Chore | P2 | In progress | SPEC-004 |
 | [WI-012](WI-012-upgrade-next-15-to-16.md) | Upgrade Next.js 15 → 16 (fixes bundled postcss advisories) | Chore | P2 | Proposed | ADR-0002 |
 | [WI-013](WI-013-upgrade-prisma-6-to-7.md) | Upgrade Prisma 6 → 7 (fixes deepmerge-ts and effect advisories) | Chore | P2 | Proposed | ADR-0003 |
+| [WI-014](WI-014-friendlier-validation-messages.md) | Friendlier validation messages on forms | Feature | P3 | Proposed | SPEC-004 |
 | [WI-008](WI-008-baseline-specs-for-remaining-areas.md) | Baseline specs for the areas not yet specified | Docs | P3 | Proposed | ADR-0012 |
 
 ## Done
@@ -28,3 +28,4 @@ Ordered by priority, then by ID. Every work item file in this folder must appear
 | [WI-009](WI-009-move-direct-prisma-access-out-of-app-layer.md) | Move direct Prisma access out of `src/app` and enforce layering with ESLint | 2026-12-02 |
 | [WI-007](WI-007-dependency-and-supply-chain-hygiene.md) | Automated dependency updates and vulnerability checks | 2026-12-02 |
 | [WI-010](WI-010-upgrade-nodemailer-to-v10.md) | Upgrade nodemailer 7 → 10 to fix high-severity advisories | 2026-12-02 |
+| [WI-011](WI-011-migrate-zod-3-to-4.md) | Migrate zod 3 → 4 (fixes GHSA-mrhx-c7xc-m3w5) | 2026-12-02 |

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { prisma } from "../db";
 import { AppError, notFound, parseOrThrow } from "../errors";
 import type { SessionUser } from "../auth/session";

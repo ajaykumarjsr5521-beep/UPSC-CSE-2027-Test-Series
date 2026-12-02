@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { requireUser } from "@/server/auth/current";
 import { getPaymentProvider } from "@/server/payments";
 import { SandboxProvider } from "@/server/payments/sandbox";
