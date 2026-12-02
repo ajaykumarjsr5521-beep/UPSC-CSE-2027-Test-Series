@@ -19,6 +19,9 @@ RUN npm run build
 # (Prisma 7's CLI has its own dependency tree, so copying node_modules/prisma alone is not enough).
 FROM node:22-bookworm-slim AS migrator
 WORKDIR /opt/prisma-cli
+# OpenSSL must be present BEFORE installing: Prisma picks the schema-engine binary by detecting libssl. Without it, it
+# falls back to the openssl-1.1.x build, which can't run on the bookworm (OpenSSL 3) runtime image.
+RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
 COPY package-lock.json /tmp/package-lock.json
 RUN v=$(node -p "require('/tmp/package-lock.json').packages['node_modules/prisma'].version") \
   && npm init -y >/dev/null && npm install --omit=dev --no-audit --no-fund "prisma@$v" && rm /tmp/package-lock.json
