@@ -1,10 +1,10 @@
 # WI-013: Upgrade Prisma 6 → 7 (fixes deepmerge-ts and effect advisories)
 
-- Status: Proposed
+- Status: In progress
 - Type: Chore
 - Priority: P2
 - Specs: —
-- ADRs: ADR-0003
+- ADRs: ADR-0003, ADR-0013
 - Created: 2026-12-02
 - PR: —
 
@@ -22,6 +22,16 @@ prisma@6 pulls in `@prisma/config` with `deepmerge-ts` (GHSA-ggr8-5vv4-36mx) and
 
 - [ ] `npx prisma validate`, `migrate deploy` on a fresh database, the seed smoke test and `npm run check` pass.
 - [ ] The deepmerge-ts and effect entries are removed from `.github/audit-allowlist.json`.
+
+## Tasks
+
+- [ ] T1 — ADR-0013 (Proposed) recording the adapter, generator and config decisions.
+- [ ] T2 — Install `prisma@7`, `@prisma/client@7`, `@prisma/adapter-pg@7`, `pg`; generator `prisma-client` → `src/generated/prisma` (git-ignored); `prisma.config.ts`; remove `package.json#prisma` and the schema `url`.
+- [ ] T3 — `src/server/db.ts` uses `PrismaPg` (pool max from `DATABASE_POOL_MAX`, 5 s connect timeout); move all `@prisma/client` imports to `@/generated/prisma/client`.
+- [ ] T4 — Verify `.env` loading never overrides test env (tests must hit `upsc_test`).
+- [ ] T5 — `npm run check`, build, fresh-DB `migrate deploy` + seed, runtime smoke test.
+- [ ] T6 — Dockerfile: CLI install stage, config in image; build the image and run it against a throwaway database (migrate + `/api/health`).
+- [ ] T7 — Docs (DEPLOYMENT TLS/pool, README, AGENTS.md), remove allowlist entries, ADR-0013 → Accepted.
 
 ## Notes / risks / links
 
