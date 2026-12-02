@@ -1,0 +1,867 @@
+// UPSC Test Series — relational data model.
+// Money is stored as integer paise. Marks are stored as Decimal.
+// Extension points (future Mains, materials, videos) are documented in docs/EXTENDING.md.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────────── Identity ─────────────────────────────
+
+enum Role {
+  STUDENT
+  SUPPORT
+  EDITOR
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DELETION_REQUESTED
+  DELETED
+}
+
+model User {
+  id                  String     @id @default(cuid())
+  email               String     @unique // stored lower-cased
+  passwordHash        String
+  name                String
+  displayName         String?
+  showOnLeaderboard   Boolean    @default(false)
+  timezone            String     @default("Asia/Kolkata")
+  role                Role       @default(STUDENT)
+  status              UserStatus @default(ACTIVE)
+  emailVerifiedAt     DateTime?
+  emailReminders      Boolean    @default(true)
+  reminderLeadHours   Int        @default(24)
+  deletionRequestedAt DateTime?
+  deletedAt           DateTime?
+  lastLoginAt         DateTime?
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  sessions          Session[]
+  tokens            AuthToken[]
+  enrollments       Enrollment[]
+  orders            Order[]
+  attempts          Attempt[]
+  topicProgress     StudentTopicProgress[]
+  subscriptions     ScheduleSubscription[]
+  activityDays      ActivityDay[]
+  notifications     Notification[]
+  supportRequests   SupportRequest[]       @relation("SupportRequester")
+  assignedSupport   SupportRequest[]       @relation("SupportAssignee")
+  supportReplies    SupportReply[]
+  auditEvents       AuditLog[]
+  questionsAuthored Question[]             @relation("QuestionAuthor")
+
+  @@index([role])
+  @@index([status])
+}
+
+model Session {
+  id         String   @id // sha256 of the opaque cookie token
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  lastSeenAt DateTime @default(now())
+  userAgent  String?  @db.VarChar(200)
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+enum AuthTokenType {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+}
+
+model AuthToken {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      AuthTokenType
+  tokenHash String        @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime      @default(now())
+
+  @@index([userId, type])
+}
+
+// ───────────────────────────── Syllabus ─────────────────────────────
+
+enum ExamStage {
+  PRELIMS
+  MAINS // reserved for a future release; not exposed in the UI
+}
+
+enum Paper {
+  GS1
+  CSAT
+}
+
+model Subject {
+  id        String     @id @default(cuid())
+  slug      String     @unique
+  name      String
+  paper     Paper      @default(GS1)
+  stage     ExamStage  @default(PRELIMS)
+  sortOrder Int        @default(0)
+  topics    Topic[]
+  questions Question[]
+}
+
+model Topic {
+  id            String         @id @default(cuid())
+  subjectId     String
+  subject       Subject        @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  slug          String
+  name          String
+  sortOrder     Int            @default(0)
+  questions     Question[]
+  scheduleItems ScheduleItem[]
+  testTopics    TestTopic[]
+
+  @@unique([subjectId, slug])
+  @@index([slug])
+}
+
+// ───────────────────────────── Catalogue / products ─────────────────────────────
+
+/// A sellable/enrollable unit. Today only TEST_SERIES exists; future kinds
+/// (e.g. STUDY_MATERIAL, VIDEO_COURSE) reuse Order/Payment/Enrollment unchanged.
+enum ProductKind {
+  TEST_SERIES
+}
+
+model Product {
+  id          String       @id @default(cuid())
+  kind        ProductKind
+  title       String
+  pricePaise  Int          @default(0) // 0 = free enrollment
+  currency    String       @default("INR") @db.Char(3)
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  testSeries  TestSeries?
+  orders      Order[]
+  enrollments Enrollment[]
+}
+
+enum TestFormat {
+  SECTIONAL
+  HALF_LENGTH
+  FULL_LENGTH
+}
+
+enum SeriesFormat {
+  SECTIONAL
+  HALF_LENGTH
+  FULL_LENGTH
+  MIXED
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+  MIXED
+}
+
+enum ContentStatus {
+  DRAFT
+  IN_REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+model TestSeries {
+  id             String              @id @default(cuid())
+  slug           String              @unique
+  title          String
+  summary        String
+  description    String
+  format         SeriesFormat
+  difficulty     Difficulty          @default(MIXED)
+  stage          ExamStage           @default(PRELIMS)
+  paper          Paper               @default(GS1)
+  features       String[]
+  status         ContentStatus       @default(DRAFT)
+  availableFrom  DateTime?
+  availableUntil DateTime?
+  sortOrder      Int                 @default(0)
+  productId      String              @unique
+  product        Product             @relation(fields: [productId], references: [id], onDelete: Restrict)
+  tests          Test[]
+  schedules      StudySchedule[]
+  leaderboard    LeaderboardSetting?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([status, sortOrder])
+}
+
+/// Reusable exam blueprint (question count, timing, marking) for full/half-length tests.
+model ExamPattern {
+  id              String     @id @default(cuid())
+  key             String     @unique
+  name            String
+  paper           Paper
+  format          TestFormat
+  questionCount   Int
+  durationMinutes Int
+  marksPerCorrect Decimal    @db.Decimal(6, 2)
+  negativeMarks   Decimal    @db.Decimal(6, 2)
+  /// e.g. [{ "subject": "polity", "count": 15 }, ...]
+  blueprint       Json       @default("[]")
+  updatedAt       DateTime   @updatedAt
+  tests           Test[]
+}
+
+enum TestAccess {
+  FREE // any signed-in, verified student
+  ENROLLED // requires an active enrollment in the series' product
+}
+
+enum TabSwitchPolicy {
+  TERMINATE // first hidden/blur event ends the attempt and auto-submits
+  LOG_ONLY // practice-style; events are only recorded
+}
+
+model Test {
+  id               String              @id @default(cuid())
+  seriesId         String
+  series           TestSeries          @relation(fields: [seriesId], references: [id], onDelete: Restrict)
+  slug             String
+  title            String
+  description      String              @default("")
+  format           TestFormat
+  paper            Paper               @default(GS1)
+  difficulty       Difficulty          @default(MEDIUM)
+  durationMinutes  Int
+  marksPerCorrect  Decimal             @db.Decimal(6, 2)
+  negativeMarks    Decimal             @db.Decimal(6, 2)
+  instructions     String
+  access           TestAccess          @default(ENROLLED)
+  status           ContentStatus       @default(DRAFT)
+  /// When set while PUBLISHED, the test becomes visible/attemptable from this time (scheduled publish).
+  publishAt        DateTime?
+  availableUntil   DateTime?
+  allowPractice    Boolean             @default(true)
+  tabSwitchPolicy  TabSwitchPolicy     @default(TERMINATE)
+  sortOrder        Int                 @default(0)
+  patternId        String?
+  pattern          ExamPattern?        @relation(fields: [patternId], references: [id], onDelete: SetNull)
+  currentVersionId String?             @unique
+  currentVersion   TestVersion?        @relation("CurrentVersion", fields: [currentVersionId], references: [id], onDelete: SetNull)
+  versions         TestVersion[]       @relation("TestVersions")
+  sections         TestSection[]
+  questions        TestQuestion[]
+  topics           TestTopic[]
+  attempts         Attempt[]
+  leaderboard      LeaderboardSetting?
+  scheduleItems    ScheduleItem[]
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  @@unique([seriesId, slug])
+  @@index([status, publishAt])
+  @@index([format])
+}
+
+/// Immutable snapshot created on every publish. Attempts are scored against the
+/// snapshot they started on, so later edits never change historical results.
+model TestVersion {
+  id            String    @id @default(cuid())
+  testId        String
+  test          Test      @relation("TestVersions", fields: [testId], references: [id], onDelete: Cascade)
+  version       Int
+  /// TestSnapshot JSON (see src/server/tests/snapshot.ts). Contains answer keys — never sent to clients.
+  snapshot      Json
+  publishedById String?
+  createdAt     DateTime  @default(now())
+  currentOf     Test?     @relation("CurrentVersion")
+  attempts      Attempt[]
+
+  @@unique([testId, version])
+}
+
+model TestSection {
+  id        String         @id @default(cuid())
+  testId    String
+  test      Test           @relation(fields: [testId], references: [id], onDelete: Cascade)
+  title     String
+  sortOrder Int            @default(0)
+  questions TestQuestion[]
+
+  @@index([testId])
+}
+
+model TestQuestion {
+  id         String       @id @default(cuid())
+  testId     String
+  test       Test         @relation(fields: [testId], references: [id], onDelete: Cascade)
+  sectionId  String?
+  section    TestSection? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  questionId String
+  question   Question     @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  sortOrder  Int          @default(0)
+
+  @@unique([testId, questionId])
+  @@index([questionId])
+}
+
+/// Denormalised topic tags per test for catalogue filtering.
+model TestTopic {
+  testId  String
+  test    Test   @relation(fields: [testId], references: [id], onDelete: Cascade)
+  topicId String
+  topic   Topic  @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@id([testId, topicId])
+  @@index([topicId])
+}
+
+// ───────────────────────────── Question bank ─────────────────────────────
+
+enum QuestionType {
+  MCQ_SINGLE
+  // Future: DESCRIPTIVE (Mains), MCQ_MULTI
+}
+
+model Question {
+  id          String             @id @default(cuid())
+  externalKey String?            @unique // stable key used by bulk import/export and seeds
+  type        QuestionType       @default(MCQ_SINGLE)
+  subjectId   String
+  subject     Subject            @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  topicId     String
+  topic       Topic              @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  difficulty  Difficulty         @default(MEDIUM)
+  stem        String
+  explanation String
+  status      ContentStatus      @default(DRAFT)
+  version     Int                @default(1)
+  isSample    Boolean            @default(false)
+  authorId    String?
+  author      User?              @relation("QuestionAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  choices     Choice[]
+  revisions   QuestionRevision[]
+  tests       TestQuestion[]
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  @@index([subjectId, topicId])
+  @@index([status])
+}
+
+model Choice {
+  id         String   @id @default(cuid())
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  label      String   @db.VarChar(2)
+  text       String
+  isCorrect  Boolean  @default(false)
+  sortOrder  Int      @default(0)
+
+  @@unique([questionId, label])
+}
+
+model QuestionRevision {
+  id         String   @id @default(cuid())
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  version    Int
+  snapshot   Json
+  editedById String?
+  createdAt  DateTime @default(now())
+
+  @@unique([questionId, version])
+}
+
+// ───────────────────────────── Attempts & results ─────────────────────────────
+
+enum AttemptMode {
+  PRACTICE
+  TIMED
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+}
+
+enum SubmitReason {
+  USER
+  TIME_UP
+  TAB_SWITCH
+  ADMIN
+}
+
+model Attempt {
+  id                 String             @id @default(cuid())
+  userId             String
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  testId             String
+  test               Test               @relation(fields: [testId], references: [id], onDelete: Restrict)
+  testVersionId      String
+  testVersion        TestVersion        @relation(fields: [testVersionId], references: [id], onDelete: Restrict)
+  mode               AttemptMode
+  status             AttemptStatus      @default(IN_PROGRESS)
+  submitReason       SubmitReason?
+  integrityConsentAt DateTime
+  startedAt          DateTime           @default(now())
+  deadlineAt         DateTime?
+  submittedAt        DateTime?
+  /// Only the first TIMED attempt per user/test counts for rankings.
+  rankable           Boolean            @default(false)
+  score              Decimal?           @db.Decimal(8, 2)
+  maxScore           Decimal?           @db.Decimal(8, 2)
+  correctCount       Int?
+  incorrectCount     Int?
+  unansweredCount    Int?
+  accuracy           Decimal?           @db.Decimal(5, 2) // percent of attempted that are correct
+  timeTakenSec       Int?
+  answers            Answer[]
+  events             AttemptEvent[]
+  topicStats         AttemptTopicStat[]
+
+  @@index([userId, testId])
+  @@index([testId, rankable, status])
+  @@index([status, deadlineAt])
+}
+
+model Answer {
+  id               String   @id @default(cuid())
+  attemptId        String
+  attempt          Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId       String
+  selectedChoiceId String?
+  markedForReview  Boolean  @default(false)
+  timeSpentSec     Int      @default(0)
+  isCorrect        Boolean?
+  marksAwarded     Decimal? @db.Decimal(6, 2)
+  updatedAt        DateTime @updatedAt
+
+  @@unique([attemptId, questionId])
+}
+
+enum AttemptEventType {
+  STARTED
+  RESUMED
+  VISIBILITY_HIDDEN
+  WINDOW_BLUR
+  COPY_BLOCKED
+  CONTEXT_MENU_BLOCKED
+  PRINT_BLOCKED
+  SCREENSHOT_KEY
+  FULLSCREEN_EXIT
+  SUBMITTED
+  TERMINATED
+  TIME_UP
+}
+
+model AttemptEvent {
+  id        String           @id @default(cuid())
+  attemptId String
+  attempt   Attempt          @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  type      AttemptEventType
+  at        DateTime         @default(now())
+  /// Minimal, non-personal metadata (e.g. question index). No device fingerprinting.
+  meta      Json?
+
+  @@index([attemptId, at])
+}
+
+model AttemptTopicStat {
+  id         String  @id @default(cuid())
+  attemptId  String
+  attempt    Attempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  subjectId  String
+  topicId    String
+  total      Int
+  correct    Int
+  incorrect  Int
+  unanswered Int
+  score      Decimal @db.Decimal(8, 2)
+  timeSec    Int     @default(0)
+
+  @@unique([attemptId, topicId])
+  @@index([topicId])
+}
+
+// ───────────────────────────── Rankings & streaks ─────────────────────────────
+
+enum RankingRule {
+  SCORE_THEN_TIME // higher score first; ties broken by less time taken
+  SCORE_THEN_ACCURACY
+  SCORE_ONLY
+}
+
+enum TieHandling {
+  STANDARD // 1,2,2,4
+  DENSE // 1,2,2,3
+}
+
+/// Exactly one of testId / seriesId is set, or neither for the global default (isDefault = true).
+model LeaderboardSetting {
+  id                String      @id @default(cuid())
+  isDefault         Boolean     @default(false)
+  testId            String?     @unique
+  test              Test?       @relation(fields: [testId], references: [id], onDelete: Cascade)
+  seriesId          String?     @unique
+  series            TestSeries? @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  enabled           Boolean     @default(true)
+  rankingRule       RankingRule @default(SCORE_THEN_TIME)
+  tieHandling       TieHandling @default(STANDARD)
+  /// Minimum completed rankable tests in a series to appear on the series board.
+  minTestsForSeries Int         @default(1)
+  topN              Int         @default(100)
+  updatedAt         DateTime    @updatedAt
+}
+
+/// One row per user per local calendar day (user's timezone at event time).
+model ActivityDay {
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day        DateTime @db.Date
+  studyCount Int      @default(0)
+  testCount  Int      @default(0)
+
+  @@id([userId, day])
+}
+
+// ───────────────────────────── Study plans ─────────────────────────────
+
+model StudySchedule {
+  id            String                 @id @default(cuid())
+  title         String
+  description   String                 @default("")
+  status        ContentStatus          @default(DRAFT)
+  startDate     DateTime               @db.Date
+  endDate       DateTime               @db.Date
+  seriesId      String?
+  series        TestSeries?            @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  publishedAt   DateTime?
+  items         ScheduleItem[]
+  subscriptions ScheduleSubscription[]
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+}
+
+model ScheduleItem {
+  id                String                 @id @default(cuid())
+  scheduleId        String
+  schedule          StudySchedule          @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  topicId           String
+  topic             Topic                  @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  title             String
+  notes             String                 @default("")
+  studyStart        DateTime               @db.Date
+  studyEnd          DateTime               @db.Date
+  recommendedTestId String?
+  recommendedTest   Test?                  @relation(fields: [recommendedTestId], references: [id], onDelete: SetNull)
+  /// Scheduled test date/time (UTC) used for dashboard "upcoming" and reminders.
+  testAt            DateTime?
+  sortOrder         Int                    @default(0)
+  progress          StudentTopicProgress[]
+
+  @@index([scheduleId, sortOrder])
+  @@index([testAt])
+}
+
+model ScheduleSubscription {
+  userId     String
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scheduleId String
+  schedule   StudySchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  createdAt  DateTime      @default(now())
+
+  @@id([userId, scheduleId])
+}
+
+enum TopicStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+model StudentTopicProgress {
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scheduleItemId String
+  scheduleItem   ScheduleItem @relation(fields: [scheduleItemId], references: [id], onDelete: Cascade)
+  status         TopicStatus  @default(NOT_STARTED)
+  completedAt    DateTime?
+  updatedAt      DateTime     @updatedAt
+
+  @@id([userId, scheduleItemId])
+}
+
+// ───────────────────────────── Commerce ─────────────────────────────
+
+enum EnrollmentStatus {
+  ACTIVE
+  REVOKED
+}
+
+enum EnrollmentSource {
+  FREE
+  PURCHASE
+  ADMIN_GRANT
+}
+
+model Enrollment {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product          @relation(fields: [productId], references: [id], onDelete: Restrict)
+  status    EnrollmentStatus @default(ACTIVE)
+  source    EnrollmentSource
+  orderId   String?          @unique
+  order     Order?           @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  expiresAt DateTime?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@unique([userId, productId])
+  @@index([productId])
+}
+
+enum OrderStatus {
+  CREATED // provider order created, awaiting payment
+  PENDING // payment initiated/authorized but not yet confirmed
+  PAID
+  FAILED
+  CANCELLED
+  REFUND_PENDING
+  REFUNDED
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  receiptNumber   String      @unique
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  productId       String
+  product         Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
+  /// Price snapshot at order time
+  productTitle    String
+  amountPaise     Int
+  currency        String      @db.Char(3)
+  status          OrderStatus @default(CREATED)
+  provider        String
+  providerOrderId String?     @unique
+  paidAt          DateTime?
+  failureReason   String?     @db.VarChar(300)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  payments        Payment[]
+  refunds         Refund[]
+  enrollment      Enrollment?
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+enum PaymentStatus {
+  CREATED
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+/// No card data is ever stored — only provider references and status.
+model Payment {
+  id                String        @id @default(cuid())
+  orderId           String
+  order             Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  provider          String
+  providerPaymentId String
+  status            PaymentStatus
+  amountPaise       Int
+  method            String?       @db.VarChar(40)
+  errorCode         String?       @db.VarChar(100)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@unique([provider, providerPaymentId])
+  @@index([orderId])
+}
+
+enum RefundStatus {
+  PENDING
+  PROCESSED
+  FAILED
+}
+
+model Refund {
+  id               String       @id @default(cuid())
+  orderId          String
+  order            Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  providerRefundId String?      @unique
+  amountPaise      Int
+  status           RefundStatus @default(PENDING)
+  reason           String       @db.VarChar(300)
+  initiatedById    String
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@index([orderId])
+}
+
+/// Webhook de-duplication ledger.
+model WebhookEvent {
+  id          String    @id @default(cuid())
+  provider    String
+  eventId     String
+  type        String
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+
+  @@unique([provider, eventId])
+}
+
+// ───────────────────────────── Communication & support ─────────────────────────────
+
+model Announcement {
+  id          String    @id @default(cuid())
+  title       String
+  body        String
+  /// null = all students; otherwise only students enrolled in this product
+  productId   String?
+  publishedAt DateTime?
+  expiresAt   DateTime?
+  createdById String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([publishedAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String    @db.VarChar(50)
+  title     String
+  body      String
+  link      String?
+  readAt    DateTime?
+  dedupeKey String?   @unique
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+}
+
+enum OutboxStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+/// Transactional email outbox — written in the same transaction as the business change,
+/// delivered by the outbox job with retries.
+model EmailOutbox {
+  id        String       @id @default(cuid())
+  to        String
+  template  String       @db.VarChar(60)
+  payload   Json
+  status    OutboxStatus @default(PENDING)
+  attempts  Int          @default(0)
+  lastError String?      @db.VarChar(500)
+  sendAfter DateTime     @default(now())
+  sentAt    DateTime?
+  dedupeKey String?      @unique
+  createdAt DateTime     @default(now())
+
+  @@index([status, sendAfter])
+}
+
+enum SupportCategory {
+  GENERAL
+  PAYMENT
+  ACCOUNT
+  ACCOUNT_DELETION
+  CONTENT_ERROR
+}
+
+enum SupportStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+model SupportRequest {
+  id         String          @id @default(cuid())
+  userId     String
+  user       User            @relation("SupportRequester", fields: [userId], references: [id], onDelete: Cascade)
+  category   SupportCategory
+  subject    String          @db.VarChar(200)
+  message    String
+  status     SupportStatus   @default(OPEN)
+  assigneeId String?
+  assignee   User?           @relation("SupportAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  replies    SupportReply[]
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  @@index([status, createdAt])
+  @@index([userId])
+}
+
+model SupportReply {
+  id        String         @id @default(cuid())
+  requestId String
+  request   SupportRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body      String
+  internal  Boolean        @default(false)
+  createdAt DateTime       @default(now())
+}
+
+// ───────────────────────────── Platform ─────────────────────────────
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String   @db.VarChar(80)
+  entityType String   @db.VarChar(40)
+  entityId   String?
+  /// Redacted diff; never contains secrets or password hashes.
+  details    Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+  @@index([createdAt])
+}
+
+model RateLimit {
+  key         String
+  windowStart DateTime
+  count       Int      @default(1)
+
+  @@id([key, windowStart])
+  @@index([windowStart])
+}
+
+model SystemSetting {
+  key         String   @id
+  value       Json
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+}

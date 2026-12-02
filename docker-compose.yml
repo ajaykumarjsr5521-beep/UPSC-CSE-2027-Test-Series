@@ -1,0 +1,19 @@
+# Local development services. For production see docs/DEPLOYMENT.md.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: upsc
+      POSTGRES_PASSWORD: upsc_dev_password
+      POSTGRES_DB: upsc_test_series
+    ports: ["5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U upsc"]
+      interval: 5s
+      retries: 10
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports: ["1025:1025", "8025:8025"]
+volumes:
+  pgdata:
