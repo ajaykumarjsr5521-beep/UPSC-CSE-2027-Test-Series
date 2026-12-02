@@ -10,5 +10,6 @@ Each spec is a folder `SPEC-NNN-slug/` containing `spec.md` (what), and for new 
 | [SPEC-002](SPEC-002-scoring-and-rankings/spec.md) | Scoring with negative marking, and leaderboards | Implemented |
 | [SPEC-003](SPEC-003-payments-and-enrollment/spec.md) | Paid enrollment, payment verification, refunds | Implemented |
 | [SPEC-004](SPEC-004-accounts-and-sessions/spec.md) | Registration, login, sessions, verification, reset, roles, deletion | Implemented |
+| [SPEC-005](SPEC-005-admin-content-workflow/spec.md) | Admin content workflow: questions, review, versioned publishing, CSV | Draft |
 
-SPEC-001 to SPEC-004 are **baseline specs**: they were written after the code to capture its behaviour as the reference for future change, so they have no `plan.md` or `tasks.md`. Areas without a spec yet (admin content workflow, study plan and reminders, analytics and streaks, support, notifications) get one the next time they change.
+SPEC-001 to SPEC-005 are **baseline specs**: they were written after the code to capture its behaviour as the reference for future change, so they have no `plan.md` or `tasks.md`. Areas without a spec yet (study plan and reminders, analytics and streaks, support, notifications) get one the next time they change.
