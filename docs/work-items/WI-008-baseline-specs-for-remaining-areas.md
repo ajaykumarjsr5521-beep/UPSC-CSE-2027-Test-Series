@@ -1,6 +1,6 @@
 # WI-008: Baseline specs for the areas not yet specified
 
-- Status: Proposed
+- Status: In progress
 - Type: Docs
 - Priority: P3
 - Specs: —
@@ -20,8 +20,9 @@ Only attempts, scoring, payments and accounts have specs. The admin content work
 
 ## Acceptance criteria
 
-- [ ] Specs for the admin content workflow and the study plan and reminders exist (next free SPEC numbers), with ACs mapped to existing tests (`rankings-content.test.ts`).
-- [ ] Gaps where behaviour has no test are listed as new work items.
+- [x] Specs for the admin content workflow (SPEC-005) and the study plan and reminders (SPEC-006) exist, with ACs mapped to tests. SPEC-006 needed new tests (`study-plan.test.ts`) for 4 of its 5 ACs.
+- [ ] Gaps where behaviour has no test are listed as new work items. So far: the schedule publish guard (noted in SPEC-006, low risk). SPEC-005 is Draft pending the separation-of-duties decision.
+- [ ] Remaining areas: analytics and streaks, support, announcements and notifications.
 
 ## Notes / risks / links
 
