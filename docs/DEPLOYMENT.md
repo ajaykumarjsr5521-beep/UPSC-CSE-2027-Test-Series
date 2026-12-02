@@ -15,7 +15,8 @@ Copy `.env.example`. All secrets must come from your platform's secret store —
 
 | Variable | Required | Notes |
 | --- | --- | --- |
-| `DATABASE_URL` | yes | Use `sslmode=require` for managed Postgres |
+| `DATABASE_URL` | yes | Use TLS for managed Postgres. **The node-postgres driver (Prisma 7, ADR-0013) verifies the server certificate for `sslmode=require`.** If your provider uses a private CA, trust it with `NODE_EXTRA_CA_CERTS=/path/ca.pem` (or `sslrootcert=` in the URL). Don't disable verification. |
+| `DATABASE_POOL_MAX` | no | Connections per app instance (default 10). Keep instances × this below the database's connection limit. The `?connection_limit=` URL parameter no longer applies. |
 | `APP_URL` | yes | Public HTTPS origin, used in emails, CSRF origin checks and callbacks |
 | `SESSION_SECRET` | yes | ≥ 32 random bytes |
 | `CRON_SECRET` | yes | Bearer token for `/api/cron/*` |
@@ -67,7 +68,8 @@ Any SMTP provider works (Amazon SES, Postmark, SendGrid, Mailgun, Zoho, …):
 **Database**
 - [ ] Managed PostgreSQL 15+ with TLS, private networking, least-privilege app user (no superuser).
 - [ ] `prisma migrate deploy` in the release pipeline; migrations reviewed before merge.
-- [ ] Connection limits sized for instances × Prisma pool (`?connection_limit=`), or a pooler (PgBouncer in transaction mode).
+- [ ] Connection limits sized for instances × `DATABASE_POOL_MAX` (default 10), or a pooler (PgBouncer in transaction mode).
+- [ ] TLS to the database verifies the server certificate (provider CA trusted via `NODE_EXTRA_CA_CERTS` if it is private).
 
 **Backups & recovery**
 - [ ] Automated daily backups + point-in-time recovery (WAL) with ≥ 14 days retention; backups encrypted and stored in a separate account/region.

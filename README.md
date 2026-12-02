@@ -11,7 +11,7 @@ The workspace was empty, so a mainstream, well-supported stack was chosen:
 | Layer | Choice | Why |
 | --- | --- | --- |
 | Web + API | **Next.js 16** (App Router, Turbopack, React 19, TypeScript strict) | One deployable for SSR pages, server actions and REST route handlers |
-| Database | **PostgreSQL 16** + **Prisma 6** | Relational integrity, versioned migrations, typed queries |
+| Database | **PostgreSQL 16** + **Prisma 7** (node-postgres driver adapter) | Relational integrity, versioned migrations, typed queries |
 | Auth | Custom DB sessions (hashed opaque tokens, httpOnly SameSite cookies), **argon2id** | No third-party dependency; full control of verification/reset/deletion flows |
 | Validation | **Zod** | Shared schemas for actions and APIs, field-level error messages |
 | Styling | **Tailwind CSS v4** | Fast, accessible, responsive UI without a component framework |
@@ -26,8 +26,8 @@ Prerequisites: Node.js ≥ 20.18, Docker (for PostgreSQL + Mailpit).
 ```bash
 cp .env.example .env            # then set SESSION_SECRET, CRON_SECRET, SANDBOX_PAYMENT_SECRET
 docker compose up -d            # Postgres on :5433, Mailpit (SMTP :1025, inbox UI http://localhost:8025)
-npm ci
-npx prisma migrate deploy       # or `npm run db:migrate` while developing the schema
+npm ci                          # also generates the Prisma client into src/generated (postinstall)
+npx prisma migrate deploy       # or `npm run db:migrate` (+ `npx prisma generate`) while developing the schema
 npm run db:seed                 # syllabus, 294 original questions, 65 tests, study plan, demo users
 npm run dev                     # http://localhost:3000
 ```
@@ -51,7 +51,7 @@ Emails (verification, reset, receipts, reminders) are delivered to Mailpit at <h
 | `npm run typecheck` · `lint` · `format` · `format:check` | Quality gates |
 | `npm test` | Unit + integration tests (uses `TEST_DATABASE_URL`, default database `upsc_test` on the compose Postgres) |
 | `npm run check` | All of the above in one go |
-| `npm run db:migrate` · `db:deploy` · `db:seed` | Schema migrations (dev / deploy) and seed |
+| `npm run db:migrate` · `db:deploy` · `db:seed` | Schema migrations (dev / deploy) and seed. Prisma 7 no longer auto-generates or auto-seeds after `migrate dev`/`reset`: run `npx prisma generate` / `npm run db:seed` yourself |
 | `npm run jobs:reminders` · `jobs:outbox` · `tsx scripts/run-job.ts <job>` | Run background jobs manually |
 
 Background jobs (`reminders`, `outbox`, `reconcile-payments`, `finalize-attempts`, `cleanup`) are exposed as `POST /api/cron/:job` with `Authorization: Bearer $CRON_SECRET` — see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).

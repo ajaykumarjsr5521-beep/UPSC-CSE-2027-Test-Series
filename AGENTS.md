@@ -1,6 +1,6 @@
 # AGENTS.md — project memory for coding agents and contributors
 
-UPSC CSE Prelims test-series platform. Next.js 16 (App Router, Turbopack) + PostgreSQL 16 + Prisma 6, TypeScript strict.
+UPSC CSE Prelims test-series platform. Next.js 16 (App Router, Turbopack) + PostgreSQL 16 + Prisma 7 (node-postgres adapter, ADR-0013), TypeScript strict.
 This file holds **rules you cannot infer from the code**. Anything generic belongs in tooling (ESLint/Prettier/tsc), not here.
 
 ## How work happens here (spec-driven)
@@ -49,7 +49,8 @@ When you change something that contradicts an older artifact, update or supersed
 - `npm run docs:check` — validates ADR/spec/work-item structure and cross-links. Runs in CI.
 - `npm run audit:gate` — fails on high/critical production advisories not in `.github/audit-allowlist.json`. Runs in CI (needs network). Never silence a finding without an entry that has a reason, a `WI-NNN` and an expiry date. Fix by upgrading when possible.
 - Tests need Postgres: `docker compose up -d` (Postgres on :5433). `TEST_DATABASE_URL` defaults to `upsc_test`.
-- Schema change: edit `prisma/schema.prisma` → `npm run db:migrate` (creates a migration) → commit the migration. Never edit an applied migration.
+- Schema change: edit `prisma/schema.prisma` → `npm run db:migrate` (creates a migration) → `npx prisma generate` (Prisma 7 no longer does it for you) → commit the migration. Never edit an applied migration.
+- Prisma types and enums: import from `@/generated/prisma/client` (generated, git-ignored), never `@prisma/client`. The only `PrismaClient` is `src/server/db.ts`. tsx entry scripts must `import "./lib/load-env"` (or `../scripts/lib/load-env`) first, because Prisma 7 doesn't load `.env`.
 
 ## Gotchas
 

@@ -26,13 +26,13 @@ There was no Dependabot config or `npm audit` gate. The app handles passwords an
 ## Outcome (2026-12-02)
 
 - **Design change from scope:** a plain `npm audit --audit-level=high` step would have failed CI immediately, with 7 high advisories whose only fixes are major upgrades. Instead, `audit:gate` fails on any high/critical advisory **not** in `.github/audit-allowlist.json`. Each allowlist entry needs a reason, a `WI-NNN` and an expiry date. Expired and stale entries also fail, so accepted risk stays visible and temporary.
-- **Findings:** 9 high advisories across 5 packages. nodemailer was fixed immediately (WI-010, 4 advisories removed). The other 5 were allowlisted; zod and postcss have since been fixed (WI-011, WI-012):
+- **Findings:** 9 high advisories across 5 packages. nodemailer was fixed immediately (WI-010, 4 advisories removed). The other 5 were allowlisted; all have since been fixed (WI-011, WI-012, WI-013), and the allowlist is empty:
 
 | Advisory | Package | Work item | Expires |
 | --- | --- | --- | --- |
 | GHSA-mrhx-c7xc-m3w5 | zod | WI-011 (fixed 2026-12-02, entry removed) | — |
 | GHSA-6g55-p6wh-862q, GHSA-r28c-9q8g-f849 | postcss (via next) | WI-012 (fixed 2026-12-02, entries removed) | — |
-| GHSA-ggr8-5vv4-36mx, GHSA-7589-6fvf-x4pw | deepmerge-ts, effect (via prisma) | WI-013 | 2027-01-31 |
+| GHSA-ggr8-5vv4-36mx, GHSA-7589-6fvf-x4pw | deepmerge-ts, effect (via prisma) | WI-013 (fixed 2026-12-02; effect via npm override) | — |
 
 - **Verified:** the gate passes with the allowlist; a negative test with an expired entry and a stale entry fails with both reported.
 - **Not in `npm run check`:** `npm audit` needs network, so the gate runs in CI only.

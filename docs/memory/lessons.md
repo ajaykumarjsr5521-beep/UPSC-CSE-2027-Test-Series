@@ -21,9 +21,13 @@ Short, dated entries. Format: **area — lesson** (date). Then why it matters an
 - **zod 4 — flat ESLint config replaces rule options** (2026-12-02). Two blocks that both set `no-restricted-imports` don't merge; the later one wins for overlapping files. Shared entries (like `ZOD_IMPORT`) must be repeated in each block.
 - **deps — `@types/nodemailer` lags nodemailer** (2026-12-02). nodemailer 10 ships no types and `@types/nodemailer` is 8.x. It still matches our tiny API surface (`createTransport`, `sendMail`). If types break on a future bump, test SMTP for real against Mailpit before suppressing anything.
 
+- **deps — `fixAvailable` in npm audit can be wrong** (2026-12-02). It named prisma@7.10.1 as the fix for `effect`, but `@prisma/config` 7.10.1 still pins the vulnerable `effect@3.20.0`. Re-run `audit:gate` after every upgrade. An npm `overrides` entry (`@prisma/config` → `effect@3.22.6`) fixed it; remove it once Prisma ships a patched `effect`. The Dockerfile's CLI stage copies `overrides` from package.json.
+- **deps — `allowScripts` pins exact versions** (2026-12-02). A version bump of a package with install scripts (prisma, @prisma/engines, esbuild…) blocks its scripts until `package.json#allowScripts` is updated. Read the script before approving it.
+- **docker — install OpenSSL before the Prisma CLI** (2026-12-02). Prisma picks the schema-engine build by detecting libssl at install time. Without it you get the openssl-1.1.x engine, which can't run on bookworm. Check inside the image: `ls /opt/prisma-cli/node_modules/@prisma/engines`.
+
 ## Data and migrations
 
-- **prisma — never edit an applied migration** (2026-12-02). Create a new one with `npm run db:migrate`. CI applies migrations to a fresh database and runs the seed, so a broken migration fails CI.
+- **prisma — never edit an applied migration** (2026-12-02). Create a new one with `npm run db:migrate`, then run `npx prisma generate` (Prisma 7 no longer does it, and `migrate reset` no longer seeds). CI applies migrations to a fresh database and runs the seed, so a broken migration fails CI.
 - **seed — production seeding is different** (2026-12-02). With `NODE_ENV=production` the seed creates no demo users and requires `SEED_ADMIN_PASSWORD` (≥ 12 characters). Test seed changes in both modes.
 
 ## Tooling and docs
