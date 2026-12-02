@@ -22,9 +22,14 @@ WORKDIR /opt/prisma-cli
 # OpenSSL must be present BEFORE installing: Prisma picks the schema-engine binary by detecting libssl. Without it, it
 # falls back to the openssl-1.1.x build, which can't run on the bookworm (OpenSSL 3) runtime image.
 RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
-COPY package-lock.json /tmp/package-lock.json
-RUN v=$(node -p "require('/tmp/package-lock.json').packages['node_modules/prisma'].version") \
-  && npm init -y >/dev/null && npm install --omit=dev --no-audit --no-fund "prisma@$v" && rm /tmp/package-lock.json
+COPY package.json /tmp/app/package.json
+COPY package-lock.json /tmp/app/package-lock.json
+# Same prisma version as the lockfile and the same npm `overrides` as the app (e.g. the patched `effect`), so the
+# image's CLI has no advisories the app's audit:gate already rejected.
+RUN node -e "const a=require('/tmp/app/package.json'),l=require('/tmp/app/package-lock.json'); \
+      require('fs').writeFileSync('package.json', JSON.stringify({name:'prisma-cli',private:true, \
+      dependencies:{prisma:l.packages['node_modules/prisma'].version}, overrides:a.overrides||{}}))" \
+  && npm install --omit=dev --no-audit --no-fund && rm -rf /tmp/app
 
 FROM node:22-bookworm-slim AS runner
 WORKDIR /app
