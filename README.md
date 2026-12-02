@@ -10,7 +10,7 @@ The workspace was empty, so a mainstream, well-supported stack was chosen:
 
 | Layer | Choice | Why |
 | --- | --- | --- |
-| Web + API | **Next.js 15** (App Router, React 19, TypeScript strict) | One deployable for SSR pages, server actions and REST route handlers |
+| Web + API | **Next.js 16** (App Router, Turbopack, React 19, TypeScript strict) | One deployable for SSR pages, server actions and REST route handlers |
 | Database | **PostgreSQL 16** + **Prisma 6** | Relational integrity, versioned migrations, typed queries |
 | Auth | Custom DB sessions (hashed opaque tokens, httpOnly SameSite cookies), **argon2id** | No third-party dependency; full control of verification/reset/deletion flows |
 | Validation | **Zod** | Shared schemas for actions and APIs, field-level error messages |

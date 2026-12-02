@@ -1,6 +1,6 @@
 # AGENTS.md — project memory for coding agents and contributors
 
-UPSC CSE Prelims test-series platform. Next.js 15 (App Router) + PostgreSQL 16 + Prisma 6, TypeScript strict.
+UPSC CSE Prelims test-series platform. Next.js 16 (App Router, Turbopack) + PostgreSQL 16 + Prisma 6, TypeScript strict.
 This file holds **rules you cannot infer from the code**. Anything generic belongs in tooling (ESLint/Prettier/tsc), not here.
 
 ## How work happens here (spec-driven)
@@ -54,3 +54,13 @@ When you change something that contradicts an older artifact, update or supersed
 ## Gotchas
 
 See [docs/memory/lessons.md](docs/memory/lessons.md) — read it before touching attempts, payments or the exam client.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
