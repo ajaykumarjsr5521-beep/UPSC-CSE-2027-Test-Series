@@ -1,0 +1,37 @@
+[
+  {
+    "id": "GHSA-mrhx-c7xc-m3w5",
+    "package": "zod",
+    "reason": "Memory exhaustion validating oversized constrained collections. Fixed only in zod 4 (breaking API). JSON API bodies are capped at 200 KB (readJson), but server actions accept up to 6 MB (next.config.ts), so the exposure is real; short expiry.",
+    "workItem": "WI-011",
+    "expires": "2027-01-15"
+  },
+  {
+    "id": "GHSA-6g55-p6wh-862q",
+    "package": "postcss",
+    "reason": "Bundled by next@15 and used at build time on our own CSS only; no attacker-controlled CSS or source maps are processed. Fixed in next 16 (major).",
+    "workItem": "WI-012",
+    "expires": "2027-01-31"
+  },
+  {
+    "id": "GHSA-r28c-9q8g-f849",
+    "package": "postcss",
+    "reason": "Same exposure as GHSA-6g55-p6wh-862q: build-time processing of first-party CSS only. Fixed in next 16 (major).",
+    "workItem": "WI-012",
+    "expires": "2027-01-31"
+  },
+  {
+    "id": "GHSA-ggr8-5vv4-36mx",
+    "package": "deepmerge-ts",
+    "reason": "Reached only through @prisma/config (Prisma CLI/config loading of our own config), not on any request path. Fixed in prisma 7 (major).",
+    "workItem": "WI-013",
+    "expires": "2027-01-31"
+  },
+  {
+    "id": "GHSA-7589-6fvf-x4pw",
+    "package": "effect",
+    "reason": "Reached only through @prisma/config (Prisma CLI/config loading), no user input reaches Schema.TemplateLiteral. Fixed in prisma 7 (major).",
+    "workItem": "WI-013",
+    "expires": "2027-01-31"
+  }
+]

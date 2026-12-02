@@ -14,6 +14,11 @@ Short, dated entries. Format: **area — lesson** (date). Then why it matters an
 - **payments — the sandbox is the test double, not a mock** (2026-12-02). Integration tests drive the real `applyProviderPayment` path through the HMAC-signed sandbox provider. Add new payment tests the same way. Don't stub `applyProviderPayment`.
 - **payments — a later capture beats an earlier failure or cancellation** (2026-12-02). Providers can confirm capture after the user saw a failure or closed checkout. Never treat `FAILED` or `CANCELLED` as terminal for a verified capture (SPEC-003 FR-6).
 
+## Dependencies
+
+- **deps — a plain `npm audit` gate is unusable while majors are pending** (2026-12-02). Most fixes for high advisories here require major upgrades (zod 4, Next 16, Prisma 7). `npm run audit:gate` blocks new findings while time-boxed allowlist entries track known ones. When you fix an advisory, delete its entry in the same PR; the gate fails on stale entries.
+- **deps — `@types/nodemailer` lags nodemailer** (2026-12-02). nodemailer 10 ships no types and `@types/nodemailer` is 8.x. It still matches our tiny API surface (`createTransport`, `sendMail`). If types break on a future bump, test SMTP for real against Mailpit before suppressing anything.
+
 ## Data and migrations
 
 - **prisma — never edit an applied migration** (2026-12-02). Create a new one with `npm run db:migrate`. CI applies migrations to a fresh database and runs the seed, so a broken migration fails CI.

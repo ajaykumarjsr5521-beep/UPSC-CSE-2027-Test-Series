@@ -47,6 +47,7 @@ When you change something that contradicts an older artifact, update or supersed
 
 - `npm run check` — typecheck + lint + format:check + tests. Must pass before a change is "done".
 - `npm run docs:check` — validates ADR/spec/work-item structure and cross-links. Runs in CI.
+- `npm run audit:gate` — fails on high/critical production advisories not in `.github/audit-allowlist.json`. Runs in CI (needs network). Never silence a finding without an entry that has a reason, a `WI-NNN` and an expiry date. Fix by upgrading when possible.
 - Tests need Postgres: `docker compose up -d` (Postgres on :5433). `TEST_DATABASE_URL` defaults to `upsc_test`.
 - Schema change: edit `prisma/schema.prisma` → `npm run db:migrate` (creates a migration) → commit the migration. Never edit an applied migration.
 

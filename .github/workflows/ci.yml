@@ -34,6 +34,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Supply-chain gate (high/critical prod advisories must be fixed or time-boxed)
+        run: npm run audit:gate
       - run: npx prisma generate
       - run: npx prisma validate
       - run: npm run typecheck
