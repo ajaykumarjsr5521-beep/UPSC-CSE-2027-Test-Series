@@ -7,13 +7,61 @@ import { buildSnapshot } from "@/server/services/content";
 let counter = 0;
 const uid = () => `${Date.now().toString(36)}${(counter++).toString(36)}`;
 
-/** Remove all rows (keeps schema). */
+let deleteOrder: string[] | null = null;
+
+/**
+ * Tables ordered so that every table comes before the tables it references (children first), computed once from
+ * the catalog. Returns null if restrictive foreign keys form a cycle (self-references are fine).
+ */
+async function computeDeleteOrder(): Promise<string[] | null> {
+  const tables = (
+    await prisma.$queryRaw<
+      { tablename: string }[]
+    >`SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`
+  ).map((t) => t.tablename);
+  const fks = await prisma.$queryRaw<{ child: string; parent: string }[]>`
+    SELECT c.relname AS child, p.relname AS parent
+    FROM pg_constraint k
+    JOIN pg_class c ON c.oid = k.conrelid
+    JOIN pg_class p ON p.oid = k.confrelid
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE k.contype = 'f' AND n.nspname = 'public' AND c.relname <> p.relname
+      -- Only RESTRICT / NO ACTION keys constrain the order; CASCADE and SET NULL resolve themselves (e.g. Test ⇄ TestVersion).
+      AND k.confdeltype IN ('a', 'r')`;
+  const childrenOf = new Map(tables.map((t) => [t, new Set<string>()]));
+  for (const { child, parent } of fks) childrenOf.get(parent)?.add(child);
+  const order: string[] = [];
+  const state = new Map<string, "visiting" | "done">();
+  const visit = (t: string): boolean => {
+    if (state.get(t) === "done") return true;
+    if (state.get(t) === "visiting") return false; // cycle
+    state.set(t, "visiting");
+    for (const c of childrenOf.get(t) ?? []) if (!visit(c)) return false;
+    state.set(t, "done");
+    order.push(t); // children were pushed first
+    return true;
+  };
+  for (const t of tables) if (!visit(t)) return null;
+  return order;
+}
+
+/**
+ * Remove all rows (keeps schema). DELETE in FK order instead of TRUNCATE: TRUNCATE rewrites and fsyncs every
+ * table's files (`IO:DataFileImmediateSync`), which made `beforeEach` exceed its 60 s timeout under disk pressure
+ * on Docker Desktop (WI-016). The test data is tiny, so DELETE is cheap and needs only one commit fsync.
+ */
 export async function resetDb() {
-  const tables = await prisma.$queryRaw<
-    { tablename: string }[]
-  >`SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
-  if (tables.length)
-    await prisma.$executeRawUnsafe(`TRUNCATE ${tables.map((t) => `"${t.tablename}"`).join(", ")} CASCADE`);
+  deleteOrder ??= await computeDeleteOrder();
+  if (!deleteOrder) {
+    console.warn("resetDb: restrictive FK cycle found; falling back to the slow TRUNCATE reset (WI-016)");
+    const tables = await prisma.$queryRaw<
+      { tablename: string }[]
+    >`SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
+    if (tables.length)
+      await prisma.$executeRawUnsafe(`TRUNCATE ${tables.map((t) => `"${t.tablename}"`).join(", ")} CASCADE`);
+    return;
+  }
+  await prisma.$transaction(deleteOrder.map((t) => prisma.$executeRawUnsafe(`DELETE FROM "${t}"`)));
 }
 
 let cachedHash: string | null = null;

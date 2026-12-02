@@ -30,3 +30,4 @@ Ordered by priority, then by ID. Every work item file in this folder must appear
 | [WI-010](WI-010-upgrade-nodemailer-to-v10.md) | Upgrade nodemailer 7 → 10 to fix high-severity advisories | 2026-12-02 |
 | [WI-011](WI-011-migrate-zod-3-to-4.md) | Migrate zod 3 → 4 (fixes GHSA-mrhx-c7xc-m3w5) | 2026-12-02 |
 | [WI-012](WI-012-upgrade-next-15-to-16.md) | Upgrade Next.js 15 → 16 (fixes bundled postcss advisories) | 2026-12-02 |
+| [WI-016](WI-016-fast-reliable-test-db-reset.md) | Make the test database reset fast and reliable | 2026-12-02 |
