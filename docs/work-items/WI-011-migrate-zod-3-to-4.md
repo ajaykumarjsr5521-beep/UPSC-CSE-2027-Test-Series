@@ -1,6 +1,6 @@
 # WI-011: Migrate zod 3 → 4 (fixes GHSA-mrhx-c7xc-m3w5)
 
-- Status: Proposed
+- Status: In progress
 - Type: Chore
 - Priority: P2
 - Specs: SPEC-001, SPEC-003, SPEC-004
