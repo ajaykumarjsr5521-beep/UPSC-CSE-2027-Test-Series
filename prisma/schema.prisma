@@ -62,6 +62,7 @@ model User {
   supportReplies    SupportReply[]
   auditEvents       AuditLog[]
   questionsAuthored Question[]             @relation("QuestionAuthor")
+  studentQuestions  StudentQuestion[]
 
   @@index([role])
   @@index([status])
@@ -282,16 +283,17 @@ model Test {
 /// Immutable snapshot created on every publish. Attempts are scored against the
 /// snapshot they started on, so later edits never change historical results.
 model TestVersion {
-  id            String    @id @default(cuid())
-  testId        String
-  test          Test      @relation("TestVersions", fields: [testId], references: [id], onDelete: Cascade)
-  version       Int
+  id               String            @id @default(cuid())
+  testId           String
+  test             Test              @relation("TestVersions", fields: [testId], references: [id], onDelete: Cascade)
+  version          Int
   /// TestSnapshot JSON (see src/server/tests/snapshot.ts). Contains answer keys — never sent to clients.
-  snapshot      Json
-  publishedById String?
-  createdAt     DateTime  @default(now())
-  currentOf     Test?     @relation("CurrentVersion")
-  attempts      Attempt[]
+  snapshot         Json
+  publishedById    String?
+  createdAt        DateTime          @default(now())
+  currentOf        Test?             @relation("CurrentVersion")
+  attempts         Attempt[]
+  studentQuestions StudentQuestion[]
 
   @@unique([testId, version])
 }
@@ -435,6 +437,8 @@ model Attempt {
   answers            Answer[]
   events             AttemptEvent[]
   topicStats         AttemptTopicStat[]
+  /// null = outcomes not yet copied to StudentQuestion (the notebook-sync job picks it up)
+  notebookSyncedAt   DateTime?
 
   @@index([userId, testId])
   @@index([testId, rankable, status])
@@ -498,6 +502,31 @@ model AttemptTopicStat {
 
   @@unique([attemptId, topicId])
   @@index([topicId])
+}
+
+enum QuestionOutcome {
+  CORRECT
+  INCORRECT
+  SKIPPED
+}
+
+/// Mistake notebook (SPEC-007, ADR-0015): latest outcome of every question in the student's submitted attempts.
+/// Question text and answers stay in the TestVersion snapshot; like Answer, questionId has no foreign key.
+model StudentQuestion {
+  userId          String
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId      String
+  subjectId       String
+  topicId         String
+  testVersionId   String
+  testVersion     TestVersion     @relation(fields: [testVersionId], references: [id], onDelete: Restrict)
+  lastOutcome     QuestionOutcome
+  lastSubmittedAt DateTime
+  bookmarkedAt    DateTime?
+  masteredAt      DateTime?
+
+  @@id([userId, questionId])
+  @@index([userId, lastSubmittedAt])
 }
 
 // ───────────────────────────── Rankings & streaks ─────────────────────────────

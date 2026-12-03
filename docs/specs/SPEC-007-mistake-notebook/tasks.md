@@ -5,7 +5,7 @@
 
 Rules: tasks are ordered, and each fits in one commit and has a done-check. Tests come first or alongside. `[P]` marks a task that can run in parallel with the previous one.
 
-- [ ] T1 — Migration for `StudentQuestion` and `Attempt.notebookSyncedAt`. Done: it applies to a fresh and a seeded database, and existing tests pass.
+- [x] T1 — Migration for `StudentQuestion` and `Attempt.notebookSyncedAt`. Done: it applies to a fresh and a seeded database, and existing tests pass.
 - [ ] T2 — `syncAttempt` in `finalizeAttempt`, with tests for AC-2, AC-6, AC-8 and concurrent submits. Done: tests pass, and submit time before and after is recorded in WI-018.
 - [ ] T3 — `notebook-sync` job with tests for order, repeat runs and deleted users. Done: running it twice gives the same rows.
 - [ ] T4 — `listNotebook` with filters and paging (AC-1, AC-7, AC-9). Done: tests pass, and p95 for 100 attempts is measured.
