@@ -1,6 +1,6 @@
 # WI-014: Friendlier validation messages on forms
 
-- Status: Proposed
+- Status: In review
 - Type: Feature
 - Priority: P3
 - Specs: SPEC-004
@@ -20,9 +20,11 @@ Many fields fall back to zod's generic messages, now preserved by `src/lib/zod.t
 
 ## Acceptance criteria
 
-- [ ] No user-facing field error contains "nan", "enum", "character(s)" or a raw type name (asserted by a test over the contract inputs).
-- [ ] Contract snapshots are updated in the same PR, with the old → new wording visible in review.
+- [x] No user-facing field error contains "nan", "enum", "character(s)" or a raw type name (asserted by a test over the contract inputs).
+- [x] Contract snapshots are updated in the same PR, with the old → new wording visible in review.
 
 ## Notes / risks / links
 
 This is a behaviour change, so it was kept out of the WI-011 upgrade on purpose.
+
+`serverActions.bodySizeLimit` stays at 6 MB: CSV import accepts files up to 5 MB (SPEC-005 FR-9).

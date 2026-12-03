@@ -3,67 +3,57 @@ import { z } from "zod";
 /**
  * The project's single zod entry point (WI-011). Import `z` from "@/lib/zod", never from "zod" (ESLint enforces it).
  *
- * zod 4 reworded its built-in English messages ("Required" → "Invalid input: expected string, received undefined").
- * Users see these messages on forms that don't set their own, so this error map reproduces the zod 3 wording to
- * keep the upgrade free of visible changes (pinned by tests/unit/validation-contract.test.ts). Messages set on a
- * schema always win over this map. Friendlier wording is tracked separately in WI-014.
+ * zod's built-in messages are written for developers ("Invalid input: expected number, received NaN"). Users see them
+ * on any field that doesn't set its own message, so this map replaces them with plain language (WI-014, SPEC-004 FR-9).
+ * Messages set on a schema always win. tests/unit/validation-contract.test.ts pins the results.
  */
 
-function receivedType(input: unknown): string {
-  if (input === undefined) return "undefined";
-  if (input === null) return "null";
-  if (typeof input === "number") return Number.isNaN(input) ? "nan" : Number.isInteger(input) ? "integer" : "float";
-  if (Array.isArray(input)) return "array";
-  if (input instanceof Date) return "date";
-  return typeof input;
-}
+const REQUIRED = "This field is required.";
+const INVALID = "Enter a valid value.";
 
-const quote = (v: unknown) => (typeof v === "string" ? `'${v}'` : String(v));
+const count = (n: unknown, noun: string) => `${n} ${noun}${Number(n) === 1 ? "" : "s"}`;
 
 type Issue = Parameters<NonNullable<z.core.$ZodConfig["customError"]>>[0];
 
-export function zod3CompatibleMessage(issue: Issue): string | undefined {
+export function friendlyMessage(issue: Issue): string {
   const input = (issue as { input?: unknown }).input;
   switch (issue.code) {
-    case "invalid_type": {
-      if (input === undefined) return "Required";
-      if (issue.expected === "int") return `Expected integer, received ${receivedType(input)}`;
-      return `Expected ${issue.expected}, received ${receivedType(input)}`;
-    }
-    case "invalid_value": {
-      if (input === undefined) return "Required";
-      return `Invalid enum value. Expected ${issue.values.map(quote).join(" | ")}, received ${quote(input)}`;
-    }
+    case "invalid_type":
+      if (input === undefined || input === null) return REQUIRED;
+      if (issue.expected === "int") return "Enter a whole number.";
+      if (issue.expected === "number") return "Enter a number.";
+      if (issue.expected === "date") return "Enter a valid date.";
+      return INVALID;
+    case "invalid_value":
+      return "Choose an option.";
     case "too_small": {
-      const min = String(issue.minimum);
-      if (issue.origin === "string")
-        return `String must contain ${issue.exact ? "exactly" : issue.inclusive ? "at least" : "over"} ${min} character(s)`;
-      if (issue.origin === "array")
-        return `Array must contain ${issue.exact ? "exactly" : issue.inclusive ? "at least" : "more than"} ${min} element(s)`;
-      if (issue.origin === "number")
-        return `Number must be ${issue.exact ? "exactly equal to " : issue.inclusive ? "greater than or equal to " : "greater than "}${min}`;
-      return undefined;
+      const min = issue.minimum;
+      if (issue.origin === "string") {
+        if (issue.exact) return `Use exactly ${count(min, "character")}.`;
+        return Number(min) === 1 ? REQUIRED : `Use at least ${count(min, "character")}.`;
+      }
+      if (issue.origin === "array") return `Add ${issue.exact ? "exactly" : "at least"} ${count(min, "item")}.`;
+      if (issue.origin === "number" || issue.origin === "int")
+        return issue.inclusive ? `Enter ${min} or more.` : `Enter a number greater than ${min}.`;
+      return INVALID;
     }
     case "too_big": {
-      const max = String(issue.maximum);
-      if (issue.origin === "string")
-        return `String must contain ${issue.exact ? "exactly" : issue.inclusive ? "at most" : "under"} ${max} character(s)`;
-      if (issue.origin === "array")
-        return `Array must contain ${issue.exact ? "exactly" : issue.inclusive ? "at most" : "less than"} ${max} element(s)`;
-      if (issue.origin === "number")
-        return `Number must be ${issue.exact ? "exactly equal to " : issue.inclusive ? "less than or equal to " : "less than "}${max}`;
-      return undefined;
+      const max = issue.maximum;
+      if (issue.origin === "string") return `Use ${issue.exact ? "exactly" : "at most"} ${count(max, "character")}.`;
+      if (issue.origin === "array") return `Add ${issue.exact ? "exactly" : "at most"} ${count(max, "item")}.`;
+      if (issue.origin === "number" || issue.origin === "int")
+        return issue.inclusive ? `Enter ${max} or less.` : `Enter a number less than ${max}.`;
+      return INVALID;
     }
     case "invalid_format":
-      return issue.format === "regex" ? "Invalid" : `Invalid ${issue.format}`;
-    case "custom":
-    case "invalid_union":
-      return "Invalid input";
+      if (issue.format === "email") return "Enter a valid email address.";
+      if (issue.format === "url") return "Enter a valid web address.";
+      return INVALID;
     default:
-      return undefined; // fall back to zod's own message
+      return INVALID;
   }
 }
 
-z.config({ customError: zod3CompatibleMessage });
+z.config({ customError: friendlyMessage });
 
 export { z };

@@ -233,6 +233,7 @@ describe("admin content workflow", () => {
         [6, "externalKey"],
       ]),
     );
+    expect(dry.errors.find((e) => e.field === "difficulty")?.message).toBe("Use EASY, MEDIUM or HARD.");
     expect(await prisma.question.count()).toBe(0);
 
     const good = [

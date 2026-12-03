@@ -6,15 +6,21 @@ import { patternSchema, questionSchema, seriesSchema, testSchema } from "@/serve
 /**
  * Validation contract (WI-011). Pins the user-visible field errors and the parsed output (defaults, coercion,
  * transforms) of the exported schemas, so a zod major upgrade can't silently change what users see or what the
- * services receive. Snapshots were recorded on zod 3.25.
+ * services receive. WI-014 replaced the zod 3 default wording with plain language.
  */
 type Schema = Parameters<typeof parseOrThrow>[0];
+
+const TECHNICAL = /\b(nan|enum|string|boolean|integer|float|array|object|null|undefined|expected|received)\b|\(s\)/i;
 
 function fieldErrors(schema: Schema, input: unknown) {
   try {
     parseOrThrow(schema, input);
   } catch (e) {
-    if (e instanceof AppError) return { code: e.code, message: e.message, fieldErrors: e.fieldErrors };
+    if (e instanceof AppError) {
+      // WI-014: developer wording must never reach a form.
+      for (const m of Object.values(e.fieldErrors ?? {})) expect(m).not.toMatch(TECHNICAL);
+      return { code: e.code, message: e.message, fieldErrors: e.fieldErrors };
+    }
     throw e;
   }
   throw new Error("expected validation to fail");
@@ -53,7 +59,7 @@ describe("validation contract: accounts", () => {
       {
         "code": "VALIDATION",
         "fieldErrors": {
-          "_": "Required",
+          "_": "This field is required.",
         },
         "message": "Please correct the highlighted fields.",
       }
@@ -66,9 +72,9 @@ describe("validation contract: accounts", () => {
         "code": "VALIDATION",
         "fieldErrors": {
           "acceptTerms": "You must accept the terms and privacy policy.",
-          "email": "Required",
-          "name": "Required",
-          "password": "Required",
+          "email": "This field is required.",
+          "name": "This field is required.",
+          "password": "This field is required.",
         },
         "message": "Please correct the highlighted fields.",
       }
@@ -96,17 +102,17 @@ describe("validation contract: accounts", () => {
     `);
     expect(fieldErrors(registerSchema, { name: "x".repeat(81), email: `${"a".repeat(250)}@x.io` }))
       .toMatchInlineSnapshot(`
-      {
-        "code": "VALIDATION",
-        "fieldErrors": {
-          "acceptTerms": "You must accept the terms and privacy policy.",
-          "email": "String must contain at most 254 character(s)",
-          "name": "String must contain at most 80 character(s)",
-          "password": "Required",
-        },
-        "message": "Please correct the highlighted fields.",
-      }
-    `);
+        {
+          "code": "VALIDATION",
+          "fieldErrors": {
+            "acceptTerms": "You must accept the terms and privacy policy.",
+            "email": "Use at most 254 characters.",
+            "name": "Use at most 80 characters.",
+            "password": "This field is required.",
+          },
+          "message": "Please correct the highlighted fields.",
+        }
+      `);
   });
 
   it("registration: normalises input and applies the timezone default", () => {
@@ -161,8 +167,8 @@ describe("validation contract: accounts", () => {
       {
         "code": "VALIDATION",
         "fieldErrors": {
-          "reminderLeadHours": "Expected number, received nan",
-          "timezone": "Required",
+          "reminderLeadHours": "Enter a number.",
+          "timezone": "This field is required.",
         },
         "message": "Please correct the highlighted fields.",
       }
@@ -178,8 +184,8 @@ describe("validation contract: accounts", () => {
       {
         "code": "VALIDATION",
         "fieldErrors": {
-          "displayName": "String must contain at most 40 character(s)",
-          "reminderLeadHours": "Expected integer, received float",
+          "displayName": "Use at most 40 characters.",
+          "reminderLeadHours": "Enter a whole number.",
         },
         "message": "Please correct the highlighted fields.",
       }
@@ -203,28 +209,28 @@ describe("validation contract: content", () => {
       {
         "code": "VALIDATION",
         "fieldErrors": {
-          "choices": "Required",
-          "correctIndex": "Expected number, received nan",
-          "difficulty": "Required",
-          "explanation": "Required",
-          "stem": "Required",
-          "subjectId": "Required",
-          "topicId": "Required",
+          "choices": "This field is required.",
+          "correctIndex": "Choose the correct answer.",
+          "difficulty": "Use EASY, MEDIUM or HARD.",
+          "explanation": "This field is required.",
+          "stem": "This field is required.",
+          "subjectId": "This field is required.",
+          "topicId": "This field is required.",
         },
         "message": "Please correct the highlighted fields.",
       }
     `);
     expect(fieldErrors(questionSchema, { ...validQuestion, choices: ["only"], difficulty: "VERY_HARD" }))
       .toMatchInlineSnapshot(`
-      {
-        "code": "VALIDATION",
-        "fieldErrors": {
-          "choices": "At least two choices.",
-          "difficulty": "Invalid enum value. Expected 'EASY' | 'MEDIUM' | 'HARD', received 'VERY_HARD'",
-        },
-        "message": "Please correct the highlighted fields.",
-      }
-    `);
+        {
+          "code": "VALIDATION",
+          "fieldErrors": {
+            "choices": "At least two choices.",
+            "difficulty": "Use EASY, MEDIUM or HARD.",
+          },
+          "message": "Please correct the highlighted fields.",
+        }
+      `);
     expect(fieldErrors(questionSchema, { ...validQuestion, correctIndex: "7" })).toMatchInlineSnapshot(`
       {
         "code": "VALIDATION",
@@ -266,18 +272,18 @@ describe("validation contract: content", () => {
       {
         "code": "VALIDATION",
         "fieldErrors": {
-          "access": "Required",
-          "difficulty": "Required",
-          "durationMinutes": "Expected number, received nan",
-          "format": "Required",
-          "instructions": "Required",
-          "marksPerCorrect": "Expected number, received nan",
-          "negativeMarks": "Expected number, received nan",
-          "paper": "Required",
-          "seriesId": "Required",
-          "slug": "Required",
-          "tabSwitchPolicy": "Required",
-          "title": "Required",
+          "access": "Choose an option.",
+          "difficulty": "Choose an option.",
+          "durationMinutes": "Enter a number.",
+          "format": "Choose an option.",
+          "instructions": "This field is required.",
+          "marksPerCorrect": "Enter a number.",
+          "negativeMarks": "Enter a number.",
+          "paper": "Choose an option.",
+          "seriesId": "This field is required.",
+          "slug": "This field is required.",
+          "tabSwitchPolicy": "Choose an option.",
+          "title": "This field is required.",
         },
         "message": "Please correct the highlighted fields.",
       }
@@ -332,7 +338,7 @@ describe("validation contract: content", () => {
           "availableUntil": "Invalid date/time.",
           "durationMinutes": "At least 5 minutes.",
           "marksPerCorrect": "At most 2 decimals.",
-          "patternId": "Expected string, received null",
+          "patternId": "This field is required.",
           "slug": "Use lowercase letters, numbers and dashes.",
         },
         "message": "Please correct the highlighted fields.",
@@ -345,44 +351,44 @@ describe("validation contract: content", () => {
       {
         "code": "VALIDATION",
         "fieldErrors": {
-          "description": "Required",
-          "difficulty": "Required",
-          "format": "Required",
-          "paper": "Required",
-          "priceRupees": "Expected number, received nan",
-          "slug": "Required",
-          "summary": "Required",
-          "title": "Required",
+          "description": "This field is required.",
+          "difficulty": "Choose an option.",
+          "format": "Choose an option.",
+          "paper": "Choose an option.",
+          "priceRupees": "Enter a number.",
+          "slug": "This field is required.",
+          "summary": "This field is required.",
+          "title": "This field is required.",
         },
         "message": "Please correct the highlighted fields.",
       }
     `);
     expect(fieldErrors(seriesSchema, { title: "ab", summary: "short", priceRupees: "-5", format: "X" }))
       .toMatchInlineSnapshot(`
-      {
-        "code": "VALIDATION",
-        "fieldErrors": {
-          "description": "Required",
-          "difficulty": "Required",
-          "format": "Invalid enum value. Expected 'SECTIONAL' | 'HALF_LENGTH' | 'FULL_LENGTH' | 'MIXED', received 'X'",
-          "paper": "Required",
-          "priceRupees": "Price cannot be negative.",
-          "slug": "Required",
-          "summary": "String must contain at least 10 character(s)",
-          "title": "String must contain at least 3 character(s)",
-        },
-        "message": "Please correct the highlighted fields.",
-      }
-    `);
+        {
+          "code": "VALIDATION",
+          "fieldErrors": {
+            "description": "This field is required.",
+            "difficulty": "Choose an option.",
+            "format": "Choose an option.",
+            "paper": "Choose an option.",
+            "priceRupees": "Price cannot be negative.",
+            "slug": "This field is required.",
+            "summary": "Use at least 10 characters.",
+            "title": "Use at least 3 characters.",
+          },
+          "message": "Please correct the highlighted fields.",
+        }
+      `);
     expect(fieldErrors(patternSchema, {})).toMatchInlineSnapshot(`
       {
         "code": "VALIDATION",
         "fieldErrors": {
-          "durationMinutes": "Expected number, received nan",
-          "marksPerCorrect": "Expected number, received nan",
-          "name": "Required",
-          "negativeMarks": "Expected number, received nan",
-          "questionCount": "Expected number, received nan",
+          "durationMinutes": "Enter a number.",
+          "marksPerCorrect": "Enter a number.",
+          "name": "This field is required.",
+          "negativeMarks": "Enter a number.",
+          "questionCount": "Enter a number.",
         },
         "message": "Please correct the highlighted fields.",
       }
@@ -399,10 +405,10 @@ describe("validation contract: content", () => {
       {
         "code": "VALIDATION",
         "fieldErrors": {
-          "durationMinutes": "Number must be less than or equal to 300",
+          "durationMinutes": "Enter 300 or less.",
           "marksPerCorrect": "Must be 0 or more.",
-          "negativeMarks": "Expected number, received nan",
-          "questionCount": "Number must be greater than or equal to 1",
+          "negativeMarks": "Enter a number.",
+          "questionCount": "Enter 1 or more.",
         },
         "message": "Please correct the highlighted fields.",
       }

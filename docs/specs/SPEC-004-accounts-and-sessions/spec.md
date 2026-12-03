@@ -2,9 +2,9 @@
 
 - Status: Implemented
 - Owner: Maintainers
-- Work items: WI-000
+- Work items: WI-000, WI-014
 - ADRs: ADR-0004, ADR-0011
-- Last updated: 2026-12-02
+- Last updated: 2026-12-03
 
 ## Summary
 
@@ -26,6 +26,7 @@ Email and password accounts with verification, password reset, revocable databas
 - FR-6: Only admins may change roles, and the last admin MUST NOT be demoted.
 - FR-7: Permissions follow the role matrix in `src/server/auth/permissions.ts`. Students have no admin permissions; support can't edit content, refund or manage users; editors manage content but not money or users.
 - FR-8: Account deletion: the user requests it (password-confirmed) and may cancel; an admin processes it, which anonymises the user and deletes sessions, tokens and notifications. Orders are retained for tax records.
+- FR-9: Field errors, on these and all other forms, MUST use plain language. They MUST NOT show type names, "nan", "enum" or other developer wording. What counts as valid is unchanged.
 
 ## Acceptance criteria
 
@@ -39,6 +40,7 @@ Email and password accounts with verification, password reset, revocable databas
 | AC-6 | active sessions | the password is reset, or the user is suspended or changes role | all of the user's sessions are revoked, and suspended users can't log in | `auth.test.ts: "password reset changes the password and revokes all sessions…"`, `"suspended users lose sessions…"`, `"only admins can change roles…"` |
 | AC-7 | each role | permissions are checked | the least-privilege matrix holds | `misc.test.ts: "permission matrix (least privilege)"` suite |
 | AC-8 | a deletion request | request → cancel → request → admin processes | the user is anonymised and their sessions and tokens are deleted | `auth.test.ts: "account deletion: request (password-confirmed) → cancel → request → admin processing anonymises"` |
+| AC-9 | missing, mistyped, too short, too long or unknown values | any form schema is validated | every field error is in plain language | `validation-messages.test.ts`, `validation-contract.test.ts` |
 
 ## Non-functional requirements
 
@@ -55,3 +57,4 @@ None.
 | Date | Change | By |
 | --- | --- | --- |
 | 2026-12-02 | Baseline spec written from existing code and tests | Maintainers |
+| 2026-12-03 | Added FR-9 and AC-9: plain-language field errors (WI-014) | Maintainers |
