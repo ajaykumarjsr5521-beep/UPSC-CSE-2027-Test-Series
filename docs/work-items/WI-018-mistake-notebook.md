@@ -29,3 +29,5 @@ Students can review mistakes only one result page at a time, and can't practise 
 ## Notes / risks / links
 
 Main risk: revealing answer keys. The notebook may only contain questions from the student's own submitted attempts (ADR-0005).
+
+**Submit time, 100 questions with 85 answered** (local Postgres, 48 submits by 4 students, run twice): before, median 103–105 ms and p95 143–148 ms; after, median 133–135 ms and p95 185–194 ms.

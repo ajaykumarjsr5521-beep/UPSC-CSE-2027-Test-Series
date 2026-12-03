@@ -519,7 +519,7 @@ model StudentQuestion {
   subjectId       String
   topicId         String
   testVersionId   String
-  testVersion     TestVersion     @relation(fields: [testVersionId], references: [id], onDelete: Restrict)
+  testVersion     TestVersion     @relation(fields: [testVersionId], references: [id], onDelete: Cascade)
   lastOutcome     QuestionOutcome
   lastSubmittedAt DateTime
   bookmarkedAt    DateTime?

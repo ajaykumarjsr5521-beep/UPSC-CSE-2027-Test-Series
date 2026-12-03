@@ -9,6 +9,7 @@ import { checkTestAccess } from "./catalog";
 import { parseSnapshot, toPublicQuestions, type TestSnapshot } from "../tests/snapshot";
 import { scoreAttempt, x100ToDecimalString } from "../tests/scoring";
 import { recordActivity } from "./activity";
+import { syncAttempt } from "./notebook-sync";
 import { rateLimit } from "../rate-limit";
 
 /** Grace period for network latency on autosave/submit after the deadline. */
@@ -100,7 +101,7 @@ export async function finalizeAttempt(attemptId: string, reason: SubmitReason, e
     const now = new Date();
     const claim = await tx.attempt.updateMany({
       where: { id: attemptId, status: "IN_PROGRESS" },
-      data: { status: "SUBMITTED", submitReason: reason, submittedAt: now },
+      data: { status: "SUBMITTED", submitReason: reason, submittedAt: now, notebookSyncedAt: now },
     });
     if (claim.count === 0) return { alreadySubmitted: true };
 
@@ -158,6 +159,7 @@ export async function finalizeAttempt(attemptId: string, reason: SubmitReason, e
     const eventType: AttemptEventType =
       reason === "TAB_SWITCH" ? "TERMINATED" : reason === "TIME_UP" ? "TIME_UP" : "SUBMITTED";
     await tx.attemptEvent.create({ data: { attemptId, type: eventType, meta: eventMeta ?? { reason } } });
+    await syncAttempt(tx, { ...attempt, submittedAt: now }, snapshot, result.outcomes);
     await recordActivity(tx, attempt.userId, "test", now);
     return { alreadySubmitted: false };
   });
