@@ -23,6 +23,7 @@ Short, dated entries. Format: **area — lesson** (date). Then why it matters an
 
 - **deps — `fixAvailable` in npm audit can be wrong** (2026-12-02). It named prisma@7.10.1 as the fix for `effect`, but `@prisma/config` 7.10.1 still pins the vulnerable `effect@3.20.0`. Re-run `audit:gate` after every upgrade. An npm `overrides` entry (`@prisma/config` → `effect@3.22.6`) fixed it; remove it once Prisma ships a patched `effect`. The Dockerfile's CLI stage copies `overrides` from package.json.
 - **deps — `allowScripts` pins exact versions** (2026-12-02). A version bump of a package with install scripts (prisma, @prisma/engines, esbuild…) blocks its scripts until `package.json#allowScripts` is updated. Read the script before approving it.
+- **deps — upgrade the Vite family together** (2026-12-04). Vitest, `@vitest/mocker`, `@vitejs/plugin-react` and `vite-tsconfig-paths` each peer-depend on a Vite range. Bumping one at a time gives ERESOLVE against the old tree. Bump them all, keep `vite` as a direct dev dependency, and drop the stale lock entries for that family before `npm install`. Never use `--force` or `--legacy-peer-deps`.
 - **docker — install OpenSSL before the Prisma CLI** (2026-12-02). Prisma picks the schema-engine build by detecting libssl at install time. Without it you get the openssl-1.1.x engine, which can't run on bookworm. Check inside the image: `ls /opt/prisma-cli/node_modules/@prisma/engines`.
 
 ## Data and migrations

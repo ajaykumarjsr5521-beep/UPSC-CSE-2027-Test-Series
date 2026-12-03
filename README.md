@@ -21,7 +21,7 @@ The workspace was empty, so a mainstream, well-supported stack was chosen:
 
 ## Quick start (local)
 
-Prerequisites: Node.js ≥ 20.18, Docker (for PostgreSQL + Mailpit).
+Prerequisites: Node.js ≥ 22.12, Docker (for PostgreSQL + Mailpit).
 
 ```bash
 cp .env.example .env            # then set SESSION_SECRET, CRON_SECRET, SANDBOX_PAYMENT_SECRET

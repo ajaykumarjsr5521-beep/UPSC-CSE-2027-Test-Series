@@ -19,7 +19,6 @@ Ordered by priority, then by ID. Every work item file in this folder must appear
 | [WI-018](WI-018-mistake-notebook.md) | Let students retry the questions they got wrong, skipped or bookmarked | Feature | P1 | In review | SPEC-007, ADR-0005, ADR-0015 |
 | [WI-006](WI-006-load-test-exam-start-and-autosave.md) | Load-test a full-length mock start and autosave burst | Spike | P2 | Proposed | SPEC-001, ADR-0011 |
 | [WI-019](WI-019-mains-coming-soon-card.md) | Show a "coming soon" card for Mains | Feature | P2 | In review | — |
-| [WI-017](WI-017-upgrade-vitest-to-fix-tinypool-advisories.md) | Upgrade Vitest to fix the tinypool and mocker advisories | Chore | P2 | Proposed | — |
 | [WI-014](WI-014-friendlier-validation-messages.md) | Friendlier validation messages on forms | Feature | P3 | In review | SPEC-004 |
 | [WI-015](WI-015-make-exam-client-react-compiler-safe.md) | Make the exam client React-Compiler-safe, behind component tests | Chore | P3 | Proposed | SPEC-001, ADR-0010 |
 | [WI-020](WI-020-mains-answer-writing.md) | Mains answer writing and evaluation (on hold: Prelims 2027 first) | Feature | P3 | Proposed | — |
@@ -38,3 +37,4 @@ Ordered by priority, then by ID. Every work item file in this folder must appear
 | [WI-012](WI-012-upgrade-next-15-to-16.md) | Upgrade Next.js 15 → 16 (fixes bundled postcss advisories) | 2026-12-02 |
 | [WI-013](WI-013-upgrade-prisma-6-to-7.md) | Upgrade Prisma 6 → 7 (fixes deepmerge-ts and effect advisories) | 2026-12-02 |
 | [WI-016](WI-016-fast-reliable-test-db-reset.md) | Make the test database reset fast and reliable | 2026-12-02 |
+| [WI-017](WI-017-upgrade-vitest-to-fix-tinypool-advisories.md) | Upgrade Vitest to fix the tinypool and mocker advisories | 2026-12-04 |
