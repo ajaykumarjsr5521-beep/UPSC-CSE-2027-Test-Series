@@ -12,6 +12,6 @@ Rules: tasks are ordered, and each fits in one commit and has a done-check. Test
 - [x] T5 — Bookmark, retry, reveal and restore (AC-3, AC-4, AC-5, AC-10). Done: tests show no key or explanation before an answer or reveal.
 - [x] T6 — Delete notebook rows in `processAccountDeletion`. Done: covered by a test.
 - [x] T7 — Server actions, `/notebook` and `/notebook/[questionId]`, with a component test. Done: checked in a browser by keyboard and at phone width.
-- [ ] T8 — Bookmark button on results; header and dashboard links. Done: staff viewing a student's result don't see the button.
+- [x] T8 — Bookmark button on results; header and dashboard links. Done: staff viewing a student's result don't see the button.
 - [ ] T9 — Update `docs/API.md`, `docs/DEPLOYMENT.md` (job), `docs/SECURITY.md` (data kept) and the glossary. Done: docs match the behaviour.
 - [ ] T10 — Close the loop: spec → Implemented, WI-018 → In review, lessons recorded. Done: `npm run check` and the build pass.
