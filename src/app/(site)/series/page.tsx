@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentUser } from "@/server/auth/current";
 import { listCatalog, listSubjectsWithTopics, type CatalogFilters } from "@/server/services/catalog";
+import { MainsComingSoonCard } from "@/components/MainsComingSoonCard";
 import { SeriesCard } from "@/components/SeriesCard";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { TAGLINE } from "@/lib/format";
@@ -156,6 +157,11 @@ export default async function CatalogPage({
           {series.map((s) => (
             <SeriesCard key={s.id} s={s} />
           ))}
+        </div>
+      )}
+      {!active && (
+        <div className="mt-6">
+          <MainsComingSoonCard />
         </div>
       )}
     </div>

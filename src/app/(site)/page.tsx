@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getCurrentUser } from "@/server/auth/current";
 import { listCatalog } from "@/server/services/catalog";
 import { countPublishedTests } from "@/server/queries/student-pages";
+import { MainsComingSoonCard } from "@/components/MainsComingSoonCard";
 import { SeriesCard } from "@/components/SeriesCard";
 import { TAGLINE } from "@/lib/format";
 
@@ -96,6 +97,8 @@ export default async function Home() {
           ))}
         </div>
       </section>
+
+      <MainsComingSoonCard />
 
       <section className="card" aria-labelledby="integrity-h">
         <h2 id="integrity-h" className="text-lg font-semibold">
