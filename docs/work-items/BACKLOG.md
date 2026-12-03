@@ -16,7 +16,7 @@ Ordered by priority, then by ID. Every work item file in this folder must appear
 | [WI-003](WI-003-backup-and-restore-drill.md) | Backups, point-in-time recovery and a documented restore drill | Ops | P1 | Proposed | ADR-0003 |
 | [WI-004](WI-004-legal-review-of-policies.md) | Legal review of terms, privacy, refund and integrity policies | Chore | P1 | Proposed | ADR-0010 |
 | [WI-005](WI-005-replace-sample-question-content.md) | Replace or review the sample question bank before launch | Chore | P1 | Proposed | — |
-| [WI-018](WI-018-mistake-notebook.md) | Let students retry the questions they got wrong, skipped or bookmarked | Feature | P1 | Proposed | SPEC-007, ADR-0005 |
+| [WI-018](WI-018-mistake-notebook.md) | Let students retry the questions they got wrong, skipped or bookmarked | Feature | P1 | In progress | SPEC-007, ADR-0005, ADR-0015 |
 | [WI-006](WI-006-load-test-exam-start-and-autosave.md) | Load-test a full-length mock start and autosave burst | Spike | P2 | Proposed | SPEC-001, ADR-0011 |
 | [WI-019](WI-019-mains-coming-soon-card.md) | Show a "coming soon" card for Mains | Feature | P2 | In review | — |
 | [WI-017](WI-017-upgrade-vitest-to-fix-tinypool-advisories.md) | Upgrade Vitest to fix the tinypool and mocker advisories | Chore | P2 | Proposed | — |

@@ -1,9 +1,9 @@
 # SPEC-007: Mistake notebook
 
-- Status: Draft
+- Status: Approved
 - Owner: Maintainers
 - Work items: WI-018
-- ADRs: ADR-0005
+- ADRs: ADR-0005, ADR-0015
 - Last updated: 2026-12-03
 
 ## Summary
@@ -29,10 +29,13 @@ A private notebook for each student that collects the Prelims questions they got
 - FR-3: Only questions from the student's own submitted attempts may appear or be bookmarked. Any other question is treated as not found.
 - FR-4: The text, choices, answer and explanation MUST come from the test version the student attempted (ADR-0005).
 - FR-5: The correct answer and explanation MUST NOT be sent to the browser until the student answers the retry or chooses "Show answer". The server checks the answer.
-- FR-6: A correct retry MUST mark the question Mastered and move it out of the default list. A wrong retry keeps it active. "Show answer" does not change its status. The student can move a mastered question back.
+- FR-6: One correct retry MUST mark the question Mastered and move it out of the default list. A wrong retry keeps it active. "Show answer" does not change its status. The student can move a mastered question back.
 - FR-7: If a mastered question is wrong or skipped in a later submitted attempt, it MUST become active again.
 - FR-8: Retries MUST NOT change scores, ranks, leaderboards or analytics.
 - FR-9: Students can filter by subject, topic, reason and status (Active, Mastered). The list is paginated, newest first.
+- FR-10: Every student with a verified email can use the notebook, free or paid.
+- FR-11: Questions MUST stay in the notebook after a refund or an expired enrolment, as result pages do.
+- FR-12: A retry counts as a study activity for the streak, at most once a day.
 
 ## Acceptance criteria
 
@@ -47,6 +50,7 @@ A private notebook for each student that collects the Prelims questions they got
 | AC-7 | a question edited and republished after the attempt | the student opens it | the version they attempted is shown | to be written |
 | AC-8 | existing scores, ranks and analytics | the student retries questions | none of them change | to be written |
 | AC-9 | questions from several subjects, with different reasons and statuses | filters are applied | only matching questions are listed | to be written |
+| AC-10 | a student with no active enrolment, and one with an unverified email | each opens the notebook and retries several questions | the first keeps their questions and gains one study activity that day; the second is refused | to be written |
 
 ## Non-functional requirements
 
@@ -57,13 +61,11 @@ A private notebook for each student that collects the Prelims questions they got
 
 ## Open questions
 
-- [NEEDS CLARIFICATION: Who gets the notebook?] Proposed: every student with a verified email, free and paid. Owner: maintainer.
-- [NEEDS CLARIFICATION: After a refund or an expired enrolment, do those questions stay?] Proposed: yes, because result pages already stay available. Owner: maintainer.
-- [NEEDS CLARIFICATION: How many correct retries make a question Mastered?] Proposed: one. Owner: maintainer.
-- [NEEDS CLARIFICATION: Does a retry count towards the daily study streak?] Proposed: yes, at most once a day as a study activity. Owner: maintainer.
+None. The maintainer approved the proposed answers on 2026-12-03 (FR-10 to FR-12, and one correct retry in FR-6).
 
 ## Revision history
 
 | Date | Change | By |
 | --- | --- | --- |
 | 2026-12-03 | Initial draft | Agent, for maintainer review |
+| 2026-12-03 | Approved; open questions resolved as proposed (FR-6, FR-10 to FR-12, AC-10) | Maintainer |

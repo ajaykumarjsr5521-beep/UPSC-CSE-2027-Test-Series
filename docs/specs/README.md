@@ -12,6 +12,6 @@ Each spec is a folder `SPEC-NNN-slug/` containing `spec.md` (what), and for new 
 | [SPEC-004](SPEC-004-accounts-and-sessions/spec.md) | Registration, login, sessions, verification, reset, roles, deletion | Implemented |
 | [SPEC-005](SPEC-005-admin-content-workflow/spec.md) | Admin content workflow: questions, review, versioned publishing, CSV | Draft |
 | [SPEC-006](SPEC-006-study-plan-and-reminders/spec.md) | Study plan timeline, topic progress, auto-subscription, test reminders | Implemented |
-| [SPEC-007](SPEC-007-mistake-notebook/spec.md) | Mistake notebook: wrong, skipped and bookmarked questions, retry | Draft |
+| [SPEC-007](SPEC-007-mistake-notebook/spec.md) | Mistake notebook: wrong, skipped and bookmarked questions, retry | Approved |
 
 SPEC-001 to SPEC-006 are **baseline specs**: they were written after the code to capture its behaviour as the reference for future change, so they have no `plan.md` or `tasks.md`. Areas without a spec yet (analytics and streaks, support, notifications) get one the next time they change.

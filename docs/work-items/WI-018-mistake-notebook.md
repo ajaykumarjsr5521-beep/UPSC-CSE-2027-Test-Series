@@ -1,10 +1,10 @@
 # WI-018: Let students retry the questions they got wrong, skipped or bookmarked
 
-- Status: Proposed
+- Status: In progress
 - Type: Feature
 - Priority: P1
 - Specs: SPEC-007
-- ADRs: ADR-0005
+- ADRs: ADR-0005, ADR-0015
 - Created: 2026-12-03
 - PR: —
 
@@ -20,11 +20,11 @@ Students can review mistakes only one result page at a time, and can't practise 
 
 ## Acceptance criteria
 
-- [ ] SPEC-007 AC-1 to AC-9.
+- [ ] SPEC-007 AC-1 to AC-10.
 
 ## Definition of Ready
 
-- [x] Problem and value stated · [x] scope and non-goals · [x] small (INVEST) · [x] spec linked · [x] risks noted · [ ] open questions resolved (SPEC-007)
+- [x] Problem and value stated · [x] scope and non-goals · [x] small (INVEST) · [x] spec linked · [x] risks noted · [x] open questions resolved (SPEC-007)
 
 ## Notes / risks / links
 
