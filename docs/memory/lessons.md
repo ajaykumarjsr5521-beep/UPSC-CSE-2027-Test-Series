@@ -30,6 +30,11 @@ Short, dated entries. Format: **area — lesson** (date). Then why it matters an
 - **prisma — never edit an applied migration** (2026-12-02). Create a new one with `npm run db:migrate`, then run `npx prisma generate` (Prisma 7 no longer does it, and `migrate reset` no longer seeds). CI applies migrations to a fresh database and runs the seed, so a broken migration fails CI.
 - **seed — production seeding is different** (2026-12-02). With `NODE_ENV=production` the seed creates no demo users and requires `SEED_ADMIN_PASSWORD` (≥ 12 characters). Test seed changes in both modes.
 
+## Logging
+
+- **logs — Next.js prints uncaught errors before our scrubber sees them** (2026-12-03). `onRequestError` adds a scrubbed JSON line but doesn't replace Next's own output. Keep secrets out of `Error` messages at the source (ADR-0014).
+- **prisma — `errorFormat: "minimal"` does not hide query arguments** (2026-12-03). It is already the production default and only drops the code location; `PrismaClientValidationError` still prints the whole query. `src/server/log.ts` strips it, and Prisma's own `log` is off in production. Log through `logEvent`/`logUnexpected`, not `console`.
+
 ## Tooling and docs
 
 - **tests — `server-only` throws under Vitest** (2026-12-02). Modules in `src/server/queries/*` import `server-only`. Tests that import them must start with `vi.mock("server-only", () => ({}))`. Don't remove the `server-only` import to make a test pass.

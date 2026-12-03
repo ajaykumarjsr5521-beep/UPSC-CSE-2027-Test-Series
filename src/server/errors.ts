@@ -1,3 +1,5 @@
+import { logEvent } from "./log";
+
 export type ErrorCode =
   | "UNAUTHENTICATED"
   | "FORBIDDEN"
@@ -63,8 +65,7 @@ export function parseOrThrow<T>(
   return r.data;
 }
 
-/** Log unexpected errors as structured JSON without leaking details to users. */
+/** Log unexpected errors as scrubbed, structured JSON without leaking details to users. */
 export function logUnexpected(context: string, err: unknown) {
-  const e = err instanceof Error ? { name: err.name, message: err.message, stack: err.stack } : { value: String(err) };
-  console.error(JSON.stringify({ level: "error", context, ...e }));
+  logEvent("error", "error.unexpected", { context, error: err });
 }

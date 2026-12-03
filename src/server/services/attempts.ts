@@ -2,6 +2,7 @@ import { z } from "@/lib/zod";
 import type { AttemptEventType, AttemptMode, Prisma, SubmitReason } from "@/generated/prisma/client";
 import { prisma } from "../db";
 import { AppError, notFound, parseOrThrow } from "../errors";
+import { logEvent } from "../log";
 import type { SessionUser } from "../auth/session";
 import { can } from "../auth/permissions";
 import { checkTestAccess } from "./catalog";
@@ -264,7 +265,8 @@ export async function recordAttemptEvent(user: SessionUser, attemptId: string, i
   const terminate =
     attempt.mode === "TIMED" && attempt.test.tabSwitchPolicy === "TERMINATE" && TERMINATING_EVENTS.includes(type);
   if (terminate) {
-    await finalizeAttempt(attemptId, "TAB_SWITCH", { trigger: type });
+    const { alreadySubmitted } = await finalizeAttempt(attemptId, "TAB_SWITCH", { trigger: type });
+    if (!alreadySubmitted) logEvent("info", "exam.terminated", { attemptId, testId: attempt.testId, trigger: type });
     return { status: "SUBMITTED" as const, terminated: true };
   }
   return { status: "IN_PROGRESS" as const, terminated: false };

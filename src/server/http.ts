@@ -3,15 +3,15 @@ import { NextResponse } from "next/server";
 import { AppError, logUnexpected } from "./errors";
 import { env } from "./env";
 
-/** JSON error response that never leaks internals. */
-export function errorResponse(err: unknown) {
+/** JSON error response that never leaks internals. `context` names the source in the log line. */
+export function errorResponse(err: unknown, context = "api") {
   if (err instanceof AppError) {
     return NextResponse.json(
       { error: err.message, code: err.code, fieldErrors: err.fieldErrors },
       { status: err.status },
     );
   }
-  logUnexpected("api", err);
+  logUnexpected(context, err);
   return NextResponse.json({ error: "Something went wrong.", code: "INTERNAL" }, { status: 500 });
 }
 

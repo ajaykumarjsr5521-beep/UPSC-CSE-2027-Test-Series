@@ -6,9 +6,11 @@ import { PrismaClient } from "@/generated/prisma/client";
  * - pool size: DATABASE_POOL_MAX (default 10). Size instances × pool below the database's connection limit.
  *   The old `?connection_limit=` URL parameter no longer applies.
  * - connect timeout: 5 s, matching Prisma 6 (node-postgres defaults to no timeout).
+ * - errors: Prisma doesn't print errors itself in production, because validation errors echo the query arguments
+ *   (emails, hashes). The thrown error is logged through the scrubber instead (src/server/log.ts, ADR-0014).
  * - TLS: node-postgres verifies certificates for sslmode=require; see docs/DEPLOYMENT.md.
  */
-function createClient() {
+export function createClient(nodeEnv = process.env.NODE_ENV) {
   const poolMax = Number(process.env.DATABASE_POOL_MAX ?? 10);
   const adapter = new PrismaPg({
     connectionString: process.env.DATABASE_URL,
@@ -17,7 +19,7 @@ function createClient() {
   });
   return new PrismaClient({
     adapter,
-    log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
+    log: nodeEnv === "production" ? [] : nodeEnv === "development" ? ["warn", "error"] : ["error"],
   });
 }
 

@@ -1,5 +1,6 @@
 import nodemailer, { type Transporter } from "nodemailer";
 import { env } from "../env";
+import { logEvent } from "../log";
 
 export type OutgoingEmail = { to: string; subject: string; text: string; html: string };
 export interface EmailTransport {
@@ -20,14 +21,7 @@ export function getEmailTransport(): EmailTransport {
     transport = {
       async send(msg) {
         // Never log full bodies: they can contain single-use links.
-        console.info(
-          JSON.stringify({
-            level: "info",
-            event: "email.console",
-            to: msg.to.replace(/(.{2}).*@/, "$1***@"),
-            subject: msg.subject,
-          }),
-        );
+        logEvent("info", "email.console", { to: msg.to, subject: msg.subject });
       },
     };
     return transport;

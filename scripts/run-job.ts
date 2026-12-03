@@ -2,6 +2,7 @@
 import "./lib/load-env"; // must run before ../src/server/db creates the client (ADR-0013)
 import { JOBS, type JobName } from "../src/server/jobs";
 import { prisma } from "../src/server/db";
+import { logUnexpected } from "../src/server/errors";
 
 async function main() {
   const name = process.argv[2] as JobName;
@@ -15,7 +16,7 @@ async function main() {
 
 main()
   .catch((e) => {
-    console.error(e);
+    logUnexpected(`cron.${process.argv[2]}`, e);
     process.exit(1);
   })
   .finally(() => prisma.$disconnect());

@@ -14,6 +14,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ provide
     const r = await handleWebhook(provider, raw, req.headers);
     return NextResponse.json({ ok: true, duplicate: r.duplicate });
   } catch (e) {
-    return errorResponse(e);
+    return errorResponse(e, "api.payments.webhook");
   }
 }

@@ -19,5 +19,6 @@ Why the system is built the way it is. Process: [ADR-0001](0001-record-architect
 | [0011](0011-postgres-backed-rate-limiting.md) | Rate-limit with a shared PostgreSQL table | Accepted | 2026-12-02 |
 | [0012](0012-spec-driven-development-and-latest-wins-precedence.md) | Adopt spec-driven development, with "latest wins" conflict resolution | Accepted | 2026-12-02 |
 | [0013](0013-prisma-7-with-node-postgres-driver-adapter.md) | Connect through Prisma 7's node-postgres driver adapter, with an in-repo generated client | Accepted | 2026-12-02 |
+| [0014](0014-scrubbed-json-logs-as-the-observability-interface.md) | Use scrubbed JSON logs on stdout as the observability interface | Accepted | 2026-12-03 |
 
 ADRs 0002–0011 were recorded retroactively: they document decisions already embodied in the code when the process was adopted.

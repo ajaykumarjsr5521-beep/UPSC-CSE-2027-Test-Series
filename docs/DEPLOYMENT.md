@@ -58,6 +58,27 @@ Any SMTP provider works (Amazon SES, Postmark, SendGrid, Mailgun, Zoho, …):
 
 `curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://<domain>/api/cron/<job>` — use your platform's scheduler, a Kubernetes CronJob, or the `cron` sidecar in `docker-compose.prod.yml`.
 
+## Logs and alerts
+
+The app writes one scrubbed JSON object per line to stdout/stderr, with `time`, `level` and `event` (ADR-0014). Send container logs to your platform's log service and create these alerts. Thresholds are starting points; tune them to your traffic.
+
+| Alert | Source | Starting condition |
+| --- | --- | --- |
+| Server errors | `event` = `error.unexpected` or `error.request` | > 5 in 5 min |
+| 5xx rate | Load balancer / proxy metrics | > 1 % for 5 min |
+| p95 latency | Load balancer / proxy metrics | > 1 s for 10 min |
+| DB CPU, connections, storage | Database provider metrics | > 80 % for 10 min |
+| Database unreachable | `event` = `health.db_unreachable`, or the `/api/health` uptime check | 2 in a row |
+| Webhook failed | `error.unexpected` with `context` = `api.payments.webhook` | any |
+| Webhook rejected (bad signature or body) | `payments.webhook_rejected` | > 3 in 15 min (check `RAZORPAY_WEBHOOK_SECRET`) |
+| Email gave up after 6 attempts | `email.outbox_failed` | any |
+| Cron job failed | `cron.failed` (cause: `error.unexpected` with `context` = `cron.<job>`) | any |
+| Cron credentials or job name rejected | `cron.rejected` | > 3 in 15 min |
+| Cron job not running | no `cron.completed` for a `job` | 3 missed runs of its schedule |
+| Tab-switch termination spike | `exam.terminated` | > 3× the usual rate for that `testId` |
+
+Event names are an interface: `tests/integration/log-events.test.ts` pins most of them. Next.js also prints uncaught errors as plain text, so expect some non-JSON lines. Streamed pages can return HTTP 200 and still fail (seen with the database down), so do not rely on the 5xx rate alone: alert on `error.request` too.
+
 ## Production-readiness checklist
 
 **Domain & HTTPS**

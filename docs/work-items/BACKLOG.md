@@ -10,11 +10,12 @@ Ordered by priority, then by ID. Every work item file in this folder must appear
 | ID | Title | Type | Priority | Status | Specs / ADRs |
 | --- | --- | --- | --- | --- | --- |
 | [WI-001](WI-001-verify-razorpay-in-test-mode.md) | Verify the Razorpay adapter end to end in Razorpay test mode | Ops | P0 | Proposed | SPEC-003, ADR-0007 |
-| [WI-002](WI-002-error-tracking-logging-and-alerts.md) | Error tracking, structured logs and production alerts | Ops | P1 | Proposed | — |
+| [WI-002](WI-002-error-tracking-logging-and-alerts.md) | Error tracking, structured logs and production alerts | Ops | P1 | In progress | ADR-0014 |
 | [WI-003](WI-003-backup-and-restore-drill.md) | Backups, point-in-time recovery and a documented restore drill | Ops | P1 | Proposed | ADR-0003 |
 | [WI-004](WI-004-legal-review-of-policies.md) | Legal review of terms, privacy, refund and integrity policies | Chore | P1 | Proposed | ADR-0010 |
 | [WI-005](WI-005-replace-sample-question-content.md) | Replace or review the sample question bank before launch | Chore | P1 | Proposed | — |
 | [WI-006](WI-006-load-test-exam-start-and-autosave.md) | Load-test a full-length mock start and autosave burst | Spike | P2 | Proposed | SPEC-001, ADR-0011 |
+| [WI-017](WI-017-upgrade-vitest-to-fix-tinypool-advisories.md) | Upgrade Vitest to fix the tinypool and mocker advisories | Chore | P2 | Proposed | — |
 | [WI-014](WI-014-friendlier-validation-messages.md) | Friendlier validation messages on forms | Feature | P3 | Proposed | SPEC-004 |
 | [WI-015](WI-015-make-exam-client-react-compiler-safe.md) | Make the exam client React-Compiler-safe, behind component tests | Chore | P3 | Proposed | SPEC-001, ADR-0010 |
 | [WI-008](WI-008-baseline-specs-for-remaining-areas.md) | Baseline specs for the areas not yet specified | Docs | P3 | In progress | ADR-0012 |
