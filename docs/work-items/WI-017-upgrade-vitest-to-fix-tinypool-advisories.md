@@ -27,4 +27,4 @@
 
 GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr, GHSA-82fw-gwwq-j7x9, GHSA-qxg6-89mg-rqv8. Check the minimum Node version against `engines`.
 
-Verified on 2026-12-04. Installing the packages one at a time fails with ERESOLVE, because the old tree pins Vite 7 through `@vitest/mocker` 3 and `@vitejs/plugin-react` 4. The fix was to bump all four together and drop the stale lock entries for the Vite, Vitest and Rollup family so npm re-resolves them. Vite 8 bundles with Rolldown instead of Rollup. `vitest.config.ts` works unchanged.
+Verified on 2026-12-04. Installing the packages one at a time fails with ERESOLVE, because the old tree pins Vite 7 through `@vitest/mocker` 3 and `@vitejs/plugin-react` 4. The fix was to bump all four together and drop the stale lock entries for the Vite, Vitest and Rollup family so npm re-resolves them. Vite 8 bundles with Rolldown instead of Rollup. Vite 8 warned that `vitest.config.ts` was loaded as CommonJS, so it became `vitest.config.mts` (and tsconfig now includes `**/*.mts`); its contents are unchanged.
