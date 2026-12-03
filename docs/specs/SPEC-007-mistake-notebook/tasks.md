@@ -10,7 +10,7 @@ Rules: tasks are ordered, and each fits in one commit and has a done-check. Test
 - [x] T3 — `notebook-sync` job with tests for order, repeat runs and deleted users. Done: running it twice gives the same rows.
 - [ ] T4 — `listNotebook` with filters and paging (AC-1, AC-7, AC-9). Done: tests pass, and p95 for 100 attempts is measured.
 - [ ] T5 — Bookmark, retry, reveal and restore (AC-3, AC-4, AC-5, AC-10). Done: tests show no key or explanation before an answer or reveal.
-- [ ] T6 — Delete notebook rows in `processAccountDeletion`. Done: covered by a test.
+- [x] T6 — Delete notebook rows in `processAccountDeletion`. Done: covered by a test.
 - [ ] T7 — Server actions, `/notebook` and `/notebook/[questionId]`, with a component test. Done: checked in a browser by keyboard and at phone width.
 - [ ] T8 — Bookmark button on results; header and dashboard links. Done: staff viewing a student's result don't see the button.
 - [ ] T9 — Update `docs/API.md`, `docs/DEPLOYMENT.md` (job), `docs/SECURITY.md` (data kept) and the glossary. Done: docs match the behaviour.
