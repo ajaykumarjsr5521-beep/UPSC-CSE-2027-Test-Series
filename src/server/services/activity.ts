@@ -15,6 +15,13 @@ export async function recordActivity(tx: Tx, userId: string, kind: "study" | "te
   });
 }
 
+/** Count today as a study day if it isn't one yet. Repeated calls on the same day change nothing. */
+export async function ensureStudyDay(tx: Tx, userId: string, at = new Date()) {
+  const user = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { timezone: true } });
+  const day = dateKeyToUtcDate(localDateKey(at, user.timezone));
+  await tx.activityDay.createMany({ data: [{ userId, day, studyCount: 1 }], skipDuplicates: true });
+}
+
 export async function getStreaks(userId: string, now = new Date()) {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { timezone: true } });
   const today = localDateKey(now, user.timezone);
