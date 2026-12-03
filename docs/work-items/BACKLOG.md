@@ -22,7 +22,6 @@ Ordered by priority, then by ID. Every work item file in this folder must appear
 | [WI-014](WI-014-friendlier-validation-messages.md) | Friendlier validation messages on forms | Feature | P3 | In review | SPEC-004 |
 | [WI-015](WI-015-make-exam-client-react-compiler-safe.md) | Make the exam client React-Compiler-safe, behind component tests | Chore | P3 | Proposed | SPEC-001, ADR-0010 |
 | [WI-020](WI-020-mains-answer-writing.md) | Mains answer writing and evaluation (on hold: Prelims 2027 first) | Feature | P3 | Proposed | — |
-| [WI-021](WI-021-not-found-page-markup-and-favicon.md) | Fix the nested main element on "Page not found" and add a favicon | Bug | P3 | Proposed | — |
 | [WI-008](WI-008-baseline-specs-for-remaining-areas.md) | Baseline specs for the areas not yet specified | Docs | P3 | In progress | ADR-0012 |
 
 ## Done
@@ -38,3 +37,4 @@ Ordered by priority, then by ID. Every work item file in this folder must appear
 | [WI-013](WI-013-upgrade-prisma-6-to-7.md) | Upgrade Prisma 6 → 7 (fixes deepmerge-ts and effect advisories) | 2026-12-02 |
 | [WI-016](WI-016-fast-reliable-test-db-reset.md) | Make the test database reset fast and reliable | 2026-12-02 |
 | [WI-017](WI-017-upgrade-vitest-to-fix-tinypool-advisories.md) | Upgrade Vitest to fix the tinypool and mocker advisories | 2026-12-04 |
+| [WI-021](WI-021-not-found-page-markup-and-favicon.md) | Fix the nested main element on "Page not found" and add a favicon | 2026-12-04 |
