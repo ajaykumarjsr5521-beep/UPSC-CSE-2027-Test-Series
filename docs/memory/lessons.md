@@ -27,6 +27,9 @@ Short, dated entries. Format: **area — lesson** (date). Then why it matters an
 
 ## Data and migrations
 
+- **prisma — a RESTRICT key on a table that another table cascades to blocks the cascade** (2026-12-03). `StudentQuestion → TestVersion` RESTRICT made `DELETE FROM "Test"` fail, because Test cascades to TestVersion. Check the parent's own cascades before choosing RESTRICT (WI-018).
+- **notebook — lock before writing `StudentQuestion`** (2026-12-03). Attempt finalising, retries and account deletion take `lockNotebook` so they can't deadlock. Single-row updates (bookmark, restore) don't need it.
+
 - **prisma — never edit an applied migration** (2026-12-02). Create a new one with `npm run db:migrate`, then run `npx prisma generate` (Prisma 7 no longer does it, and `migrate reset` no longer seeds). CI applies migrations to a fresh database and runs the seed, so a broken migration fails CI.
 - **seed — production seeding is different** (2026-12-02). With `NODE_ENV=production` the seed creates no demo users and requires `SEED_ADMIN_PASSWORD` (≥ 12 characters). Test seed changes in both modes.
 

@@ -1,6 +1,6 @@
 # WI-018: Let students retry the questions they got wrong, skipped or bookmarked
 
-- Status: In progress
+- Status: In review
 - Type: Feature
 - Priority: P1
 - Specs: SPEC-007
@@ -20,7 +20,7 @@ Students can review mistakes only one result page at a time, and can't practise 
 
 ## Acceptance criteria
 
-- [ ] SPEC-007 AC-1 to AC-10.
+- [x] SPEC-007 AC-1 to AC-10.
 
 ## Definition of Ready
 

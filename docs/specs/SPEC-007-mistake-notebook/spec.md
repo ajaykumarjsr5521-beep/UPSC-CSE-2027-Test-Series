@@ -1,6 +1,6 @@
 # SPEC-007: Mistake notebook
 
-- Status: Approved
+- Status: Implemented
 - Owner: Maintainers
 - Work items: WI-018
 - ADRs: ADR-0005, ADR-0015
@@ -29,7 +29,7 @@ A private notebook for each student that collects the Prelims questions they got
 - FR-3: Only questions from the student's own submitted attempts may appear or be bookmarked. Any other question is treated as not found.
 - FR-4: The text, choices, answer and explanation MUST come from the test version the student attempted (ADR-0005).
 - FR-5: The correct answer and explanation MUST NOT be sent to the browser until the student answers the retry or chooses "Show answer". The server checks the answer.
-- FR-6: One correct retry MUST mark the question Mastered and move it out of the default list. A wrong retry keeps it active. "Show answer" does not change its status. The student can move a mastered question back.
+- FR-6: One correct retry MUST mark the question Mastered and move it out of the default list. A wrong retry keeps it active, or makes a mastered question active again. "Show answer" does not change its status. The student can move a mastered question back.
 - FR-7: If a mastered question is wrong or skipped in a later submitted attempt, it MUST become active again.
 - FR-8: Retries MUST NOT change scores, ranks, leaderboards or analytics.
 - FR-9: Students can filter by subject, topic, reason and status (Active, Mastered). The list is paginated, newest first.
@@ -41,16 +41,16 @@ A private notebook for each student that collects the Prelims questions they got
 
 | ID | Given | When | Then | Test |
 | --- | --- | --- | --- | --- |
-| AC-1 | submitted attempts with correct, wrong and skipped answers | the student opens the notebook | only wrong and skipped questions appear, once each, with the right reason | to be written |
-| AC-2 | an in-progress attempt | the student opens the notebook | none of its questions appear because of it | to be written |
-| AC-3 | another student's question, or one never attempted | the student bookmarks or retries it | it is rejected as not found | to be written |
-| AC-4 | an active question | it is loaded for retry | the response has no answer key or explanation | to be written |
-| AC-5 | an active question | the student retries it correctly, then another wrongly | the first becomes Mastered, the second stays active, and both show the explanation | to be written |
-| AC-6 | a mastered question | it is wrong in a later submitted attempt | it is active again | to be written |
-| AC-7 | a question edited and republished after the attempt | the student opens it | the version they attempted is shown | to be written |
-| AC-8 | existing scores, ranks and analytics | the student retries questions | none of them change | to be written |
-| AC-9 | questions from several subjects, with different reasons and statuses | filters are applied | only matching questions are listed | to be written |
-| AC-10 | a student with no active enrolment, and one with an unverified email | each opens the notebook and retries several questions | the first keeps their questions and gains one study activity that day; the second is refused | to be written |
+| AC-1 | submitted attempts with correct, wrong and skipped answers | the student opens the notebook | only wrong and skipped questions appear, once each, with the right reason | `notebook.test.ts: "AC-1: …"` |
+| AC-2 | an in-progress attempt | the student opens the notebook | none of its questions appear because of it | `notebook-sync.test.ts: "AC-2: …"` |
+| AC-3 | another student's question, or one never attempted | the student bookmarks or retries it | it is rejected as not found | `notebook.test.ts: "AC-3: …"` |
+| AC-4 | an active question | it is loaded for retry | the response has no answer key or explanation | `notebook.test.ts: "AC-4: …"`, `notebook-retry.test.tsx` |
+| AC-5 | an active question | the student retries it correctly, then another wrongly | the first becomes Mastered, the second stays active, and both show the explanation | `notebook.test.ts: "AC-5: …"`, `notebook-retry.test.tsx` |
+| AC-6 | a mastered question | it is wrong in a later submitted attempt | it is active again | `notebook-sync.test.ts: "AC-6: …"` |
+| AC-7 | a question edited and republished after the attempt | the student opens it | the version they attempted is shown | `notebook.test.ts: "AC-7: …"` |
+| AC-8 | existing scores, ranks and analytics | the student retries questions | none of them change | `notebook.test.ts: "AC-8: …"` |
+| AC-9 | questions from several subjects, with different reasons and statuses | filters are applied | only matching questions are listed | `notebook.test.ts: "AC-9: …"` |
+| AC-10 | a student with no active enrolment, and one with an unverified email | each opens the notebook and retries several questions | the first keeps their questions and gains one study activity that day; the second is refused | `notebook.test.ts: "AC-10: …"` |
 
 ## Non-functional requirements
 
@@ -69,3 +69,4 @@ None. The maintainer approved the proposed answers on 2026-12-03 (FR-10 to FR-12
 | --- | --- | --- |
 | 2026-12-03 | Initial draft | Agent, for maintainer review |
 | 2026-12-03 | Approved; open questions resolved as proposed (FR-6, FR-10 to FR-12, AC-10) | Maintainer |
+| 2026-12-03 | Implemented. FR-6 clarified: a wrong retry of a mastered question makes it active again (not covered by the draft) | Agent, for maintainer review |
