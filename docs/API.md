@@ -15,6 +15,10 @@ All endpoints return JSON. Errors have the shape `{ "error": string, "code": str
 
 Starting an attempt is a server action (`startAttemptAction`) that requires `consent: true`, verified email, and access (free test or active enrollment). Results are rendered server-side at `/results/:id` only after submission.
 
+## Mistake notebook
+
+Server actions in `src/app/actions/notebook.ts` (SPEC-007): `retryQuestionAction`, `revealAnswerAction`, `setBookmarkAction`, `restoreQuestionAction`. They require a verified email and work only on questions from the student's own submitted attempts (`NOT_FOUND` otherwise). The answer key and explanation are returned only by a retry or a reveal.
+
 ## Payments
 
 | Method & path | Body | Notes |
@@ -31,7 +35,7 @@ Enrollment is the `enrollAction` server action: free series enroll immediately; 
 | Method & path | Notes |
 | --- | --- |
 | `GET /api/health` | `200 {status:"ok"}` when the database is reachable, else `503`. |
-| `POST /api/cron/:job` | `Authorization: Bearer $CRON_SECRET`. Jobs: `outbox` (send queued email, retries with backoff), `reminders` (scheduled-test reminders, idempotent), `reconcile-payments` (resolve CREATED/PENDING orders with the provider), `finalize-attempts` (auto-submit expired timed attempts), `cleanup` (expired sessions, tokens, rate-limit rows). |
+| `POST /api/cron/:job` | `Authorization: Bearer $CRON_SECRET`. Jobs: `outbox` (send queued email, retries with backoff), `reminders` (scheduled-test reminders, idempotent), `reconcile-payments` (resolve CREATED/PENDING orders with the provider), `finalize-attempts` (auto-submit expired timed attempts), `notebook-sync` (copy outcomes of older submitted attempts to the mistake notebook, 200 per run, idempotent), `cleanup` (expired sessions, tokens, rate-limit rows). |
 | `GET /admin/questions/export?subjectId=&status=` | CSV export (permission `content.edit`). |
 
 ## Server actions
@@ -48,4 +52,5 @@ Forms use React server actions in `src/app/actions/*.ts` and `src/app/admin/**/a
 | Resend verification | 3 / hour per user |
 | Change password | 5 / 15 min per user |
 | Start attempt | 30 / hour per user |
+| Notebook retries and reveals | 300 / hour per user, shared |
 | Checkout start / confirm | 20 / 30 per hour per user |

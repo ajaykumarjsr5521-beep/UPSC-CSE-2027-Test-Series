@@ -52,6 +52,7 @@ Any SMTP provider works (Amazon SES, Postmark, SendGrid, Mailgun, Zoho, …):
 | --- | --- |
 | `outbox` | every minute |
 | `finalize-attempts` | every minute |
+| `notebook-sync` | every 15 minutes. After first deploying the mistake notebook, run it until it returns `scanned: 0` |
 | `reminders` | every 15 minutes |
 | `reconcile-payments` | every 15 minutes |
 | `cleanup` | daily |
