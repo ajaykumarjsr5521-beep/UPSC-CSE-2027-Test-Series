@@ -1,0 +1,428 @@
+import { describe, expect, it } from "vitest";
+import { AppError, parseOrThrow } from "@/server/errors";
+import { passwordSchema, profileSchema, registerSchema } from "@/server/services/auth";
+import { patternSchema, questionSchema, seriesSchema, testSchema } from "@/server/services/content";
+
+/**
+ * Validation contract (WI-011). Pins the user-visible field errors and the parsed output (defaults, coercion,
+ * transforms) of the exported schemas, so a zod major upgrade can't silently change what users see or what the
+ * services receive. Snapshots were recorded on zod 3.25.
+ */
+type Schema = Parameters<typeof parseOrThrow>[0];
+
+function fieldErrors(schema: Schema, input: unknown) {
+  try {
+    parseOrThrow(schema, input);
+  } catch (e) {
+    if (e instanceof AppError) return { code: e.code, message: e.message, fieldErrors: e.fieldErrors };
+    throw e;
+  }
+  throw new Error("expected validation to fail");
+}
+
+describe("validation contract: accounts", () => {
+  it("password rules", () => {
+    expect(fieldErrors(passwordSchema, "short1")).toMatchInlineSnapshot(`
+      {
+        "code": "VALIDATION",
+        "fieldErrors": {
+          "_": "Use at least 10 characters.",
+        },
+        "message": "Please correct the highlighted fields.",
+      }
+    `);
+    expect(fieldErrors(passwordSchema, "lettersonlyhere")).toMatchInlineSnapshot(`
+      {
+        "code": "VALIDATION",
+        "fieldErrors": {
+          "_": "Include at least one letter and one number.",
+        },
+        "message": "Please correct the highlighted fields.",
+      }
+    `);
+    expect(fieldErrors(passwordSchema, `a1${"x".repeat(127)}`)).toMatchInlineSnapshot(`
+      {
+        "code": "VALIDATION",
+        "fieldErrors": {
+          "_": "Use at most 128 characters.",
+        },
+        "message": "Please correct the highlighted fields.",
+      }
+    `);
+    expect(fieldErrors(passwordSchema, undefined)).toMatchInlineSnapshot(`
+      {
+        "code": "VALIDATION",
+        "fieldErrors": {
+          "_": "Required",
+        },
+        "message": "Please correct the highlighted fields.",
+      }
+    `);
+  });
+
+  it("registration: missing and invalid fields", () => {
+    expect(fieldErrors(registerSchema, {})).toMatchInlineSnapshot(`
+      {
+        "code": "VALIDATION",
+        "fieldErrors": {
+          "acceptTerms": "You must accept the terms and privacy policy.",
+          "email": "Required",
+          "name": "Required",
+          "password": "Required",
+        },
+        "message": "Please correct the highlighted fields.",
+      }
+    `);
+    expect(
+      fieldErrors(registerSchema, {
+        name: "A",
+        email: "not-an-email",
+        password: "abc",
+        timezone: "Mars/Olympus",
+        acceptTerms: false,
+      }),
+    ).toMatchInlineSnapshot(`
+      {
+        "code": "VALIDATION",
+        "fieldErrors": {
+          "acceptTerms": "You must accept the terms and privacy policy.",
+          "email": "Enter a valid email address.",
+          "name": "Enter your name.",
+          "password": "Use at least 10 characters.",
+          "timezone": "Invalid timezone.",
+        },
+        "message": "Please correct the highlighted fields.",
+      }
+    `);
+    expect(fieldErrors(registerSchema, { name: "x".repeat(81), email: `${"a".repeat(250)}@x.io` }))
+      .toMatchInlineSnapshot(`
+      {
+        "code": "VALIDATION",
+        "fieldErrors": {
+          "acceptTerms": "You must accept the terms and privacy policy.",
+          "email": "String must contain at most 254 character(s)",
+          "name": "String must contain at most 80 character(s)",
+          "password": "Required",
+        },
+        "message": "Please correct the highlighted fields.",
+      }
+    `);
+  });
+
+  it("registration: normalises input and applies the timezone default", () => {
+    expect(
+      parseOrThrow(registerSchema, {
+        name: "  Asha Rao ",
+        email: "  Asha@Example.COM ",
+        password: "Password123",
+        acceptTerms: true,
+      }),
+    ).toMatchInlineSnapshot(`
+      {
+        "acceptTerms": true,
+        "email": "asha@example.com",
+        "name": "Asha Rao",
+        "password": "Password123",
+        "timezone": "Asia/Kolkata",
+      }
+    `);
+  });
+
+  it("profile: coercion, defaults and transforms of form values", () => {
+    expect(
+      parseOrThrow(profileSchema, {
+        name: "Asha",
+        displayName: "",
+        showOnLeaderboard: "on",
+        timezone: "Asia/Kolkata",
+        reminderLeadHours: "24",
+      }),
+    ).toMatchInlineSnapshot(`
+      {
+        "displayName": null,
+        "emailReminders": false,
+        "name": "Asha",
+        "reminderLeadHours": 24,
+        "showOnLeaderboard": true,
+        "timezone": "Asia/Kolkata",
+      }
+    `);
+    expect(fieldErrors(profileSchema, { name: "Asha", timezone: "Asia/Kolkata", reminderLeadHours: "0" }))
+      .toMatchInlineSnapshot(`
+      {
+        "code": "VALIDATION",
+        "fieldErrors": {
+          "reminderLeadHours": "Minimum 1 hour.",
+        },
+        "message": "Please correct the highlighted fields.",
+      }
+    `);
+    expect(fieldErrors(profileSchema, { name: "Asha", reminderLeadHours: "abc" })).toMatchInlineSnapshot(`
+      {
+        "code": "VALIDATION",
+        "fieldErrors": {
+          "reminderLeadHours": "Expected number, received nan",
+          "timezone": "Required",
+        },
+        "message": "Please correct the highlighted fields.",
+      }
+    `);
+    expect(
+      fieldErrors(profileSchema, {
+        name: "Asha",
+        timezone: "UTC",
+        reminderLeadHours: "1.5",
+        displayName: "d".repeat(41),
+      }),
+    ).toMatchInlineSnapshot(`
+      {
+        "code": "VALIDATION",
+        "fieldErrors": {
+          "displayName": "String must contain at most 40 character(s)",
+          "reminderLeadHours": "Expected integer, received float",
+        },
+        "message": "Please correct the highlighted fields.",
+      }
+    `);
+  });
+});
+
+describe("validation contract: content", () => {
+  const validQuestion = {
+    subjectId: "s1",
+    topicId: "t1",
+    difficulty: "MEDIUM",
+    stem: "Which article of the Constitution …?",
+    explanation: "Because the text says so.",
+    choices: ["A1", "B1", "C1", "D1"],
+    correctIndex: "2",
+  };
+
+  it("question: errors and parsed output", () => {
+    expect(fieldErrors(questionSchema, {})).toMatchInlineSnapshot(`
+      {
+        "code": "VALIDATION",
+        "fieldErrors": {
+          "choices": "Required",
+          "correctIndex": "Expected number, received nan",
+          "difficulty": "Required",
+          "explanation": "Required",
+          "stem": "Required",
+          "subjectId": "Required",
+          "topicId": "Required",
+        },
+        "message": "Please correct the highlighted fields.",
+      }
+    `);
+    expect(fieldErrors(questionSchema, { ...validQuestion, choices: ["only"], difficulty: "VERY_HARD" }))
+      .toMatchInlineSnapshot(`
+      {
+        "code": "VALIDATION",
+        "fieldErrors": {
+          "choices": "At least two choices.",
+          "difficulty": "Invalid enum value. Expected 'EASY' | 'MEDIUM' | 'HARD', received 'VERY_HARD'",
+        },
+        "message": "Please correct the highlighted fields.",
+      }
+    `);
+    expect(fieldErrors(questionSchema, { ...validQuestion, correctIndex: "7" })).toMatchInlineSnapshot(`
+      {
+        "code": "VALIDATION",
+        "fieldErrors": {
+          "correctIndex": "Choose the correct answer.",
+        },
+        "message": "Please correct the highlighted fields.",
+      }
+    `);
+    expect(fieldErrors(questionSchema, { ...validQuestion, choices: ["a", "", "c"] })).toMatchInlineSnapshot(`
+      {
+        "code": "VALIDATION",
+        "fieldErrors": {
+          "choices.1": "Choice text is required.",
+        },
+        "message": "Please correct the highlighted fields.",
+      }
+    `);
+    expect(parseOrThrow(questionSchema, validQuestion)).toMatchInlineSnapshot(`
+      {
+        "choices": [
+          "A1",
+          "B1",
+          "C1",
+          "D1",
+        ],
+        "correctIndex": 2,
+        "difficulty": "MEDIUM",
+        "explanation": "Because the text says so.",
+        "stem": "Which article of the Constitution …?",
+        "subjectId": "s1",
+        "topicId": "t1",
+      }
+    `);
+  });
+
+  it("test: errors and defaults", () => {
+    expect(fieldErrors(testSchema, {})).toMatchInlineSnapshot(`
+      {
+        "code": "VALIDATION",
+        "fieldErrors": {
+          "access": "Required",
+          "difficulty": "Required",
+          "durationMinutes": "Expected number, received nan",
+          "format": "Required",
+          "instructions": "Required",
+          "marksPerCorrect": "Expected number, received nan",
+          "negativeMarks": "Expected number, received nan",
+          "paper": "Required",
+          "seriesId": "Required",
+          "slug": "Required",
+          "tabSwitchPolicy": "Required",
+          "title": "Required",
+        },
+        "message": "Please correct the highlighted fields.",
+      }
+    `);
+    const parsed = parseOrThrow(testSchema, {
+      seriesId: "ser1",
+      title: "GS Mock 1",
+      slug: " GS-Mock-1 ",
+      format: "FULL_LENGTH",
+      paper: "GS1",
+      difficulty: "MIXED",
+      durationMinutes: "120",
+      marksPerCorrect: "2",
+      negativeMarks: "0.66",
+      instructions: "Read every question carefully.",
+      access: "ENROLLED",
+      tabSwitchPolicy: "TERMINATE",
+    });
+    expect(parsed).toMatchInlineSnapshot(`
+      {
+        "access": "ENROLLED",
+        "allowPractice": false,
+        "availableUntil": null,
+        "description": "",
+        "difficulty": "MIXED",
+        "durationMinutes": 120,
+        "format": "FULL_LENGTH",
+        "instructions": "Read every question carefully.",
+        "marksPerCorrect": 2,
+        "negativeMarks": 0.66,
+        "paper": "GS1",
+        "patternId": null,
+        "seriesId": "ser1",
+        "slug": "gs-mock-1",
+        "sortOrder": 0,
+        "tabSwitchPolicy": "TERMINATE",
+        "title": "GS Mock 1",
+      }
+    `);
+    expect(
+      fieldErrors(testSchema, {
+        ...parsed,
+        slug: "Bad Slug!",
+        durationMinutes: "3",
+        marksPerCorrect: "2.345",
+        availableUntil: "garbage",
+      }),
+    ).toMatchInlineSnapshot(`
+      {
+        "code": "VALIDATION",
+        "fieldErrors": {
+          "availableUntil": "Invalid date/time.",
+          "durationMinutes": "At least 5 minutes.",
+          "marksPerCorrect": "At most 2 decimals.",
+          "patternId": "Expected string, received null",
+          "slug": "Use lowercase letters, numbers and dashes.",
+        },
+        "message": "Please correct the highlighted fields.",
+      }
+    `);
+  });
+
+  it("series and pattern: default messages on admin forms", () => {
+    expect(fieldErrors(seriesSchema, {})).toMatchInlineSnapshot(`
+      {
+        "code": "VALIDATION",
+        "fieldErrors": {
+          "description": "Required",
+          "difficulty": "Required",
+          "format": "Required",
+          "paper": "Required",
+          "priceRupees": "Expected number, received nan",
+          "slug": "Required",
+          "summary": "Required",
+          "title": "Required",
+        },
+        "message": "Please correct the highlighted fields.",
+      }
+    `);
+    expect(fieldErrors(seriesSchema, { title: "ab", summary: "short", priceRupees: "-5", format: "X" }))
+      .toMatchInlineSnapshot(`
+      {
+        "code": "VALIDATION",
+        "fieldErrors": {
+          "description": "Required",
+          "difficulty": "Required",
+          "format": "Invalid enum value. Expected 'SECTIONAL' | 'HALF_LENGTH' | 'FULL_LENGTH' | 'MIXED', received 'X'",
+          "paper": "Required",
+          "priceRupees": "Price cannot be negative.",
+          "slug": "Required",
+          "summary": "String must contain at least 10 character(s)",
+          "title": "String must contain at least 3 character(s)",
+        },
+        "message": "Please correct the highlighted fields.",
+      }
+    `);
+    expect(fieldErrors(patternSchema, {})).toMatchInlineSnapshot(`
+      {
+        "code": "VALIDATION",
+        "fieldErrors": {
+          "durationMinutes": "Expected number, received nan",
+          "marksPerCorrect": "Expected number, received nan",
+          "name": "Required",
+          "negativeMarks": "Expected number, received nan",
+          "questionCount": "Expected number, received nan",
+        },
+        "message": "Please correct the highlighted fields.",
+      }
+    `);
+    expect(
+      fieldErrors(patternSchema, {
+        name: "Full",
+        questionCount: "0",
+        durationMinutes: "999",
+        marksPerCorrect: "-1",
+        negativeMarks: "abc",
+      }),
+    ).toMatchInlineSnapshot(`
+      {
+        "code": "VALIDATION",
+        "fieldErrors": {
+          "durationMinutes": "Number must be less than or equal to 300",
+          "marksPerCorrect": "Must be 0 or more.",
+          "negativeMarks": "Expected number, received nan",
+          "questionCount": "Number must be greater than or equal to 1",
+        },
+        "message": "Please correct the highlighted fields.",
+      }
+    `);
+    expect(
+      parseOrThrow(patternSchema, {
+        name: " GS full ",
+        questionCount: "100",
+        durationMinutes: "120",
+        marksPerCorrect: "2",
+        negativeMarks: "0.66",
+      }),
+    ).toMatchInlineSnapshot(`
+      {
+        "durationMinutes": 120,
+        "marksPerCorrect": 2,
+        "name": "GS full",
+        "negativeMarks": 0.66,
+        "questionCount": 100,
+      }
+    `);
+  });
+});

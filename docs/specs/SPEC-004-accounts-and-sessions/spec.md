@@ -1,0 +1,57 @@
+# SPEC-004: Accounts and sessions
+
+- Status: Implemented
+- Owner: Maintainers
+- Work items: WI-000
+- ADRs: ADR-0004, ADR-0011
+- Last updated: 2026-12-02
+
+## Summary
+
+Email and password accounts with verification, password reset, revocable database sessions, role-based least privilege for staff, suspension, and privacy-respecting account deletion.
+
+## Scope
+
+**In scope:** registration, login, logout, email verification, password reset and change, sessions, rate limits, roles and permissions, suspension, account deletion.
+
+**Out of scope:** social login and SSO (these would need a new ADR), and two-factor authentication (not yet specified).
+
+## Functional requirements
+
+- FR-1: Registration MUST store only an argon2id hash, create a session, and queue a verification email. It requires terms consent, a unique email and a strong password, and returns field errors otherwise.
+- FR-2: Login failures MUST return the same generic error for a wrong password or an unknown email, with timing equalised.
+- FR-3: Login MUST be rate-limited per IP and per email (limits in `docs/API.md`).
+- FR-4: Verification tokens (24 h) and reset tokens (1 h) MUST be single-use, stored hashed, and valid only for their own purpose.
+- FR-5: Password reset or change, suspension and role change MUST revoke all of the user's sessions.
+- FR-6: Only admins may change roles, and the last admin MUST NOT be demoted.
+- FR-7: Permissions follow the role matrix in `src/server/auth/permissions.ts`. Students have no admin permissions; support can't edit content, refund or manage users; editors manage content but not money or users.
+- FR-8: Account deletion: the user requests it (password-confirmed) and may cancel; an admin processes it, which anonymises the user and deletes sessions, tokens and notifications. Orders are retained for tax records.
+
+## Acceptance criteria
+
+| ID | Given | When | Then | Test |
+| --- | --- | --- | --- | --- |
+| AC-1 | valid registration input | the user registers | only a hash is stored, a session is created and a verification email is queued | `auth.test.ts: "registers, stores only a password hash…"` |
+| AC-2 | a duplicate email, weak password or missing consent | the user registers | field errors are returned | `auth.test.ts: "rejects duplicate emails, weak passwords and missing consent…"` |
+| AC-3 | a wrong password or unknown email | the user logs in | the same generic error is returned | `auth.test.ts: "login uses a generic error…"` |
+| AC-4 | repeated failed logins for one email | the limit is exceeded | further attempts are rate-limited | `auth.test.ts: "rate-limits repeated login attempts per email"` |
+| AC-5 | a used, expired or wrong-purpose token | it is redeemed | it is rejected | `auth.test.ts: "email verification tokens are single-use and expire"`, `"password reset … reset tokens cannot verify email"` |
+| AC-6 | active sessions | the password is reset, or the user is suspended or changes role | all of the user's sessions are revoked, and suspended users can't log in | `auth.test.ts: "password reset changes the password and revokes all sessions…"`, `"suspended users lose sessions…"`, `"only admins can change roles…"` |
+| AC-7 | each role | permissions are checked | the least-privilege matrix holds | `misc.test.ts: "permission matrix (least privilege)"` suite |
+| AC-8 | a deletion request | request → cancel → request → admin processes | the user is anonymised and their sessions and tokens are deleted | `auth.test.ts: "account deletion: request (password-confirmed) → cancel → request → admin processing anonymises"` |
+
+## Non-functional requirements
+
+- Sessions: 256-bit tokens, SHA-256 hashed at rest, httpOnly, SameSite=Lax, Secure in production, 30-day sliding expiry.
+- CSRF: SameSite cookies, Origin checks on JSON endpoints, and Next.js server-action origin checks.
+- Privacy: data minimisation per `docs/SECURITY.md`; logs never contain passwords or tokens.
+
+## Open questions
+
+None.
+
+## Revision history
+
+| Date | Change | By |
+| --- | --- | --- |
+| 2026-12-02 | Baseline spec written from existing code and tests | Maintainers |

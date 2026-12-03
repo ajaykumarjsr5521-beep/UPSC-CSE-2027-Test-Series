@@ -9,3 +9,9 @@ coverage
 next-env.d.ts
 *.tsbuildinfo
 .vercel
+.env.production
+.env.production.*
+CLAUDE.local.md
+
+# Prisma 7 generated client (ADR-0013); created by `prisma generate` (postinstall/build)
+src/generated/

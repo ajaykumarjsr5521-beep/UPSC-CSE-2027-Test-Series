@@ -11,7 +11,8 @@ const securityHeaders = [
     value: [
       "default-src 'self'",
       // Razorpay Checkout is loaded only on the checkout page; 'unsafe-inline' is required by Next.js inline bootstrap scripts.
-      "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com" + (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
+      "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com" +
+        (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: https:",
       "font-src 'self' data:",
@@ -29,6 +30,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   output: "standalone",
   serverExternalPackages: ["@node-rs/argon2"],
+  // CSV question imports can be up to 5 MB.
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

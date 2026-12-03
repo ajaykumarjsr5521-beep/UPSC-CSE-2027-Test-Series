@@ -1,0 +1,12 @@
+# Always check out text files with LF so Prettier (endOfLine: lf) and CI agree on every OS.
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pdf binary

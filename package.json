@@ -10,7 +10,8 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "next lint --max-warnings=0",
+    "postinstall": "prisma generate",
+    "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -22,36 +23,37 @@
     "db:reset": "prisma migrate reset --force",
     "jobs:reminders": "tsx scripts/run-job.ts reminders",
     "jobs:outbox": "tsx scripts/run-job.ts outbox",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test"
-  },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
+    "docs:check": "tsx scripts/check-docs.ts",
+    "audit:gate": "tsx scripts/audit-gate.ts",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run docs:check && npm test"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",
-    "@prisma/client": "^6.19.3",
-    "next": "^15.5.29",
-    "nodemailer": "^7.0.13",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "next": "^16.4.6",
+    "nodemailer": "^10.6.2",
+    "pg": "^8.23.1",
     "react": "^19.1.10",
     "react-dom": "^19.1.10",
     "server-only": "^0.0.1",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.7",
     "@tailwindcss/postcss": "^4.1.18",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^22.20.7",
-    "@types/nodemailer": "^7.0.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
     "@types/react": "19.1",
     "@types/react-dom": "19.1",
     "@vitejs/plugin-react": "^4.7.0",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^15.5.29",
+    "eslint-config-next": "^16.4.6",
     "jsdom": "^26.1.0",
     "prettier": "^3.10.1",
-    "prisma": "^6.19.3",
+    "prisma": "^7.10.1",
     "tailwindcss": "^4.1.18",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
@@ -59,12 +61,16 @@
     "vitest": "^3.2.7"
   },
   "allowScripts": {
-    "@prisma/client@6.19.3": true,
-    "@prisma/engines@6.19.3": true,
-    "esbuild@0.28.2": true,
-    "prisma@6.19.3": true,
     "@node-rs/argon2@2.2.2": true,
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true,
+    "prisma@7.10.1": true,
     "sharp@0.35.6": true,
     "unrs-resolver@1.13.0": true
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.6"
+    }
   }
 }
