@@ -20,6 +20,7 @@ Ordered by priority, then by ID. Every work item file in this folder must appear
 | [WI-023](WI-023-custom-practice-quizzes.md) | Let students build practice quizzes by subject, topic and difficulty | Feature | P1 | Proposed | SPEC-008, ADR-0005 |
 | [WI-006](WI-006-load-test-exam-start-and-autosave.md) | Load-test a full-length mock start and autosave burst | Spike | P2 | Proposed | SPEC-001, ADR-0011 |
 | [WI-019](WI-019-mains-coming-soon-card.md) | Show a "coming soon" card for Mains | Feature | P2 | In review | — |
+| [WI-024](WI-024-notes-coming-soon-card.md) | Show a "coming soon" card for Prelims notes | Feature | P2 | In review | — |
 | [WI-014](WI-014-friendlier-validation-messages.md) | Friendlier validation messages on forms | Feature | P3 | In review | SPEC-004 |
 | [WI-015](WI-015-make-exam-client-react-compiler-safe.md) | Make the exam client React-Compiler-safe, behind component tests | Chore | P3 | Proposed | SPEC-001, ADR-0010 |
 | [WI-020](WI-020-mains-answer-writing.md) | Mains answer writing and evaluation (on hold: Prelims 2027 first) | Feature | P3 | Proposed | — |

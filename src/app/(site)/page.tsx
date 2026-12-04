@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/server/auth/current";
 import { listCatalog } from "@/server/services/catalog";
 import { countPublishedTests } from "@/server/queries/student-pages";
 import { MainsComingSoonCard } from "@/components/MainsComingSoonCard";
+import { NotesComingSoonCard } from "@/components/NotesComingSoonCard";
 import { SeriesCard } from "@/components/SeriesCard";
 import { TAGLINE } from "@/lib/format";
 
@@ -98,7 +99,10 @@ export default async function Home() {
         </div>
       </section>
 
-      <MainsComingSoonCard />
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <MainsComingSoonCard />
+        <NotesComingSoonCard />
+      </div>
 
       <section className="card" aria-labelledby="integrity-h">
         <h2 id="integrity-h" className="text-lg font-semibold">
