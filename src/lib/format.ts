@@ -3,8 +3,8 @@ export function formatPaise(paise: number, currency = "INR") {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 2 }).format(paise / 100);
 }
 
-export const TAGLINE = "UPSC Test Series 2027";
-export const PRODUCT_NAME = "UPSC Test Series";
+export const TAGLINE = "UPSC CSE 2027";
+export const PRODUCT_NAME = "Arjuna Test Series";
 
 export const FORMAT_LABEL: Record<string, string> = {
   SECTIONAL: "Section-wise",

@@ -18,7 +18,7 @@ export default async function LoginPage({
   return (
     <div className="mx-auto max-w-md">
       <h1 className="mb-1 text-2xl font-bold">Sign in</h1>
-      <p className="mb-6 text-sm text-slate-600">Welcome back to UPSC Test Series 2027.</p>
+      <p className="mb-6 text-sm text-slate-600">Welcome back to Arjuna Test Series.</p>
       {sp.reset && (
         <div className="mb-4">
           <Alert kind="success">Your password was reset. Sign in with your new password.</Alert>

@@ -74,7 +74,7 @@ export default async function DashboardPage({
 
       {sp.error === "forbidden" && <Alert kind="error">You don&apos;t have access to that page.</Alert>}
       {sp.welcome === "1" && (
-        <Alert kind="success" title="Welcome to UPSC Test Series!">
+        <Alert kind="success" title="Welcome to Arjuna Test Series!">
           Your account is ready. Verify your email, then explore the{" "}
           <Link className="link" href="/series">
             test series
