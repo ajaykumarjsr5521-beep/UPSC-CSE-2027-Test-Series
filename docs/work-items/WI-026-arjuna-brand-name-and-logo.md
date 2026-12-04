@@ -37,5 +37,5 @@
 ## Notes / risks / links
 
 - The mark is original artwork drawn as SVG; there is no third-party licence.
-- `src/app/icon.svg` also exists on the WI-021 branch (a placeholder icon). When both merge, keep this one.
+- `src/app/icon.svg` also exists on the `feat/wi-021-not-found-markup` branch (a placeholder icon). When both merge, keep this one.
 - The Marcellus wordmark font loads through `next/font/google`, which downloads it at build time.

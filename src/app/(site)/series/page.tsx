@@ -8,7 +8,6 @@ import {
   listSubjectsWithTopics,
   type CatalogFilters,
 } from "@/server/services/catalog";
-import { MainsComingSoonCard } from "@/components/MainsComingSoonCard";
 import { EmptyState, FilterIcon, ProgressBar } from "@/components/ui";
 import {
   Ico,
@@ -69,7 +68,6 @@ export default async function CatalogPage({
     listSubjectsWithTopics(),
     listExamPatterns(),
   ]);
-  const active = Object.values(filters).some(Boolean);
   const q = filters.q?.trim() ?? "";
 
   // Removable chips for each applied filter (the search box is shown separately).
@@ -467,11 +465,6 @@ export default async function CatalogPage({
                     <UnitDetail unit={units[openIndex]} n={openIndex + 1} closeHref={hrefFor({ unit: null })} tz={tz} />
                   )}
                 </>
-              )}
-              {!active && (
-                <div className="mt-6">
-                  <MainsComingSoonCard />
-                </div>
               )}
             </>
           )}
