@@ -16,19 +16,19 @@
 
 **In:** `PRODUCT_NAME` and `TAGLINE` in `src/lib/format.ts`; the mark and wordmark in the site and admin headers (`src/components/Brand.tsx`); the app icon (`src/app/icon.svg`); fixed copies of the old name in the home page, dashboard, login, checkout, exam header, seed announcement and README. The mark is static (the maintainer asked for no motion).
 
-**Out (non-goals):** the old name in the terms page and in the `EMAIL_FROM` and `INVOICE_SELLER_NAME` defaults in `src/server/env.ts`, which WI-022 is editing; change them when WI-022 lands. Production `.env` values are set by the operator. No change to behaviour, so no spec.
+**Out (non-goals):** the old name in the terms page and in the `EMAIL_FROM` and `INVOICE_SELLER_NAME` defaults in `src/server/env.ts`, which the self-managed policies work (branch `feat/wi-022-self-managed-policies`) is editing; change them when it lands. Production `.env` values are set by the operator. No change to behaviour, so no spec.
 
 ## Acceptance criteria
 
 - [x] The site header shows the mark with "ARJUNA" and "Test Series · UPSC CSE 2027"; the admin header shows the mark with "Arjuna Test Series — Admin".
 - [x] Page titles, emails (through `PRODUCT_NAME`) and the browser tab icon use the new name and mark.
 - [x] The mark has no animation, and is hidden from screen readers because the name always sits beside it.
-- [ ] Old name removed from the terms page and env defaults (after WI-022).
+- [ ] Old name removed from the terms page and env defaults (after the policies work lands).
 
 ## Tasks
 
 - [x] Brand component, icon, constant and copy changes.
-- [ ] Follow-up after WI-022 merges (last acceptance criterion).
+- [ ] Follow-up after the policies work merges (last acceptance criterion).
 
 ## Definition of Ready
 
