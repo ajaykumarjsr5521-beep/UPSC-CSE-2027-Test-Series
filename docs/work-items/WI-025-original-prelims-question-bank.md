@@ -26,7 +26,9 @@ The seeded questions are samples (WI-005). A premium test series needs a large b
 - [x] The maintainer approved the pilot's style on 2026-12-04 and asked for the test series, using Mains material and the zipped tests as well.
 - [x] GS Paper I Mock 1 complete: 100 questions (`content/prelims-2027/gs1-mock-01.csv`). Importer dry run 100 of 100 valid. Answer key A 26, B 25, C 27, D 22, longest run 3. Every batch passed the originality check against 474 knowledge-base texts (the 450 PDFs plus the 24 PDFs in the zip). Current-affairs facts were checked against official sources on 2026-12-04.
 - [ ] Subject-expert review of Mock 1 (reviewer sheet `gs1-mock-01.md`) before it is published in a paid series.
-- [ ] Mocks 2–12 and CSAT mocks (series plan in the README).
+- [x] GS Paper I Mock 2 complete (harder): 100 questions (`content/prelims-2027/gs1-mock-02.csv`), with 26 Hard, 67 Medium and 7 Easy. Importer dry run 100 of 100 valid. Answer key A 25, B 25, C 25, D 25, longest run 3. No topic repeats Mock 1. Every batch passed the originality check against the 474 knowledge-base texts. The remaining shared sequences are constitutional or treaty wording, official names (CITES, BBNJ, OPHI) and the G7 member list; one Indus Waters statement and one plastics-treaty statement were reworded. Current-affairs facts (Supreme Court opinion on the Governor's assent, the Waqf interim order, CJI Surya Kant, the GDP and CPI base revisions, Budget 2026-27, PM-DDKY, the Pulses Mission, WTO MC14, the BBNJ Agreement, the ICJ climate opinion, CITES CoP20, the IUCN Congress, plastics INC-5.2, the 2025 and 2026 Nobel prizes, the WHO Pandemic Agreement, Vikram 3201, Gaganyaan G1, the Indus Waters Treaty, ASEAN and Timor-Leste, India–UK CETA, the India–EU FTA and CBAM) were checked on 2026-12-04.
+- [ ] Subject-expert review of Mock 2 (reviewer sheet `gs1-mock-02.md`).
+- [ ] Mocks 3–12 and CSAT mocks (series plan in the README).
 
 ## Notes / risks / links
 

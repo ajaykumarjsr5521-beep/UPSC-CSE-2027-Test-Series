@@ -10,6 +10,10 @@ Original UPSC CSE Prelims questions for the test series. Every file here is **dr
 | `gs1-mock-01.md` | Reviewer sheet for Mock 1: coverage, answer key, and a one-line summary of every question. |
 | `build_mock01.py` | Builds `gs1-mock-01.csv` from the four batches. It shuffles within subject blocks with a fixed seed and stops any answer letter repeating more than three times in a row. Run `python build_mock01.py`. |
 | `gs1_mock01_batch01.py` … `batch04.py` | Source of the questions, with explanations and sources. Batch 1 is the reviewed pilot (static). Batch 2 is static, drawn from themes in Mains papers. Batch 3 is current affairs (June 2025 – November 2026). Batch 4 fills the blueprint. Edit questions here, then rebuild. |
+| `gs1-mock-02.csv` | **GS Paper I, Full-length Mock 2** (harder): 100 questions in paper order (`p27-m02-q001` to `q100`). |
+| `gs1-mock-02.md` | Reviewer sheet for Mock 2. |
+| `build_mock02.py`, `gs1_mock02_batch01.py` … `batch04.py` | Builder and question sources for Mock 2. Batch 1 is static history, polity and geography. Batch 2 is static economy, environment and science. Batch 3 is current affairs (2025 – November 2026). Batch 4 fills the blueprint, mostly history and international relations. |
+| `reviewer_sheet.py` | Writes a reviewer sheet from a mock CSV. Run `python reviewer_sheet.py <mock.csv> <sheet.md> <title> <builder> <sources> <originality>`. |
 | `qbank.py` | Shared helpers: the standard UPSC option sets and the CSV writer, which checks that every explanation has a `Source:` line. |
 | `originality_check.py` | Reports 8-word sequences shared between a CSV and a folder of extracted knowledge-base text, ignoring standard UPSC format wording. Run `python originality_check.py <batch.csv> <text-folder>`. |
 
@@ -61,7 +65,7 @@ The catalogue already has sectional, half-length, full-length and CSAT series. T
 | 2 | Mar – Apr 2027 | GS full-length Mocks 5–10, with current affairs refreshed each month up to the test date |
 | 3 | May 2027 | Final GS Mocks 11–12, plus CSAT full-length mocks |
 
-Each mock is built in batches of 25 that pass the importer dry run and the originality check, with a reviewer sheet like `gs1-mock-01.md`. Later mocks should carry more Hard questions: Mock 1 is tagged mostly Medium, while the 2026 paper was described as moderate to difficult.
+Each mock is built in batches of 25 that pass the importer dry run and the originality check, with a reviewer sheet like `gs1-mock-01.md`. Later mocks should carry more Hard questions: Mock 1 is tagged mostly Medium (2 Hard), while the 2026 paper was described as moderate to difficult. Mock 2 has 26 Hard, 67 Medium and 7 Easy.
 
 Using Mains material: past Mains themes (for example Pahari painting, schools of philosophy, Lokpal, the Forest Rights Act, OTEC, the Sendai Framework) are turned into factual Prelims angles, because Mains topics often reappear in later Prelims papers.
 
