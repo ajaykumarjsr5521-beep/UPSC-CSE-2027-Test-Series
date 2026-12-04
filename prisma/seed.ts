@@ -123,7 +123,12 @@ async function main() {
     let series = await prisma.testSeries.findUnique({ where: { slug: s.slug } });
     if (!series) {
       const product = await prisma.product.create({
-        data: { kind: "TEST_SERIES", title: s.title, pricePaise: s.samplePriceRupees * 100 },
+        data: {
+          kind: "TEST_SERIES",
+          title: s.title,
+          pricePaise: s.samplePriceRupees * 100,
+          compareAtPricePaise: s.sampleCompareAtRupees ? s.sampleCompareAtRupees * 100 : null,
+        },
       });
       series = await prisma.testSeries.create({
         data: {
@@ -254,7 +259,7 @@ async function main() {
   if ((await prisma.announcement.count()) === 0) {
     await prisma.announcement.create({
       data: {
-        title: "Welcome to UPSC Test Series 2027",
+        title: "Welcome to Arjuna Test Series",
         body: "Start with the free tests in every series, follow the Prelims 2027 Foundation Plan, and track your progress on the analysis board.",
         publishedAt: new Date(),
         createdById: admin.id,

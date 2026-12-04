@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Badge } from "./ui";
-import { DIFFICULTY_LABEL, FORMAT_LABEL, formatPaise } from "@/lib/format";
+import { Price } from "./Price";
+import { DIFFICULTY_LABEL, FORMAT_LABEL } from "@/lib/format";
 import { formatDate } from "@/lib/time";
 
 export type SeriesCardData = {
@@ -15,6 +16,7 @@ export type SeriesCardData = {
   availability: "AVAILABLE" | "UPCOMING" | "CLOSED";
   availableFrom: Date | null;
   pricePaise: number;
+  compareAtPricePaise?: number | null;
   currency: string;
   testCount: number;
   liveTestCount: number;
@@ -84,8 +86,8 @@ export function SeriesCard({ s }: { s: SeriesCardData }) {
       </ul>
       <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-4">
         <div>
-          <p className="text-xl font-bold text-slate-900">
-            {s.isFree ? "Free" : formatPaise(s.pricePaise, s.currency)}
+          <p>
+            <Price pricePaise={s.pricePaise} compareAtPricePaise={s.compareAtPricePaise} currency={s.currency} />
           </p>
           {!s.isFree && s.freeTestCount > 0 && (
             <p className="text-xs text-emerald-700">

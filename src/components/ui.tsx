@@ -224,3 +224,23 @@ export function BarList({
     </ul>
   );
 }
+
+/** Filter (sliders) icon: three tracks with knobs at different positions. */
+export function FilterIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M2 5h11.5M18.5 5H22M2 12h4.5M11.5 12H22M2 19h11.5M18.5 19H22" />
+      <circle cx="16" cy="5" r="2.5" />
+      <circle cx="9" cy="12" r="2.5" />
+      <circle cx="16" cy="19" r="2.5" />
+    </svg>
+  );
+}

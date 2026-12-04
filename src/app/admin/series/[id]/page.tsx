@@ -47,7 +47,12 @@ export default async function EditSeriesPage({
 
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="xl:col-span-2">
-          <SeriesForm action={updateSeriesAction.bind(null, s.id)} series={s} pricePaise={s.product.pricePaise} />
+          <SeriesForm
+            action={updateSeriesAction.bind(null, s.id)}
+            series={s}
+            pricePaise={s.product.pricePaise}
+            compareAtPricePaise={s.product.compareAtPricePaise}
+          />
         </div>
         <div className="space-y-6">
           <section className="card space-y-3" aria-labelledby="status">

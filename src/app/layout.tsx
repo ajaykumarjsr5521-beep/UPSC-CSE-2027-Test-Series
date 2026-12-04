@@ -4,7 +4,7 @@ import { PRODUCT_NAME, TAGLINE } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: { default: `${PRODUCT_NAME} — ${TAGLINE}`, template: `%s · ${PRODUCT_NAME}` },
-  description: `${TAGLINE}: section-wise, half-length and full-length mock tests for UPSC CSE Prelims with analytics, rankings and a syllabus-based study plan.`,
+  description: `${PRODUCT_NAME} for ${TAGLINE}: section-wise, half-length and full-length mock tests for UPSC CSE Prelims with analytics, rankings and a syllabus-based study plan.`,
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };

@@ -1,4 +1,4 @@
-# UPSC Test Series — *UPSC Test Series 2027*
+# Arjuna Test Series — *UPSC CSE 2027*
 
 A full-stack test-series platform for **UPSC Civil Services (Prelims)**: 65 tests across 11 series (section-wise, half-length and full-length GS Paper I and CSAT mocks), timed and practice exams with tab-switch termination, server-side scoring with negative marking, leaderboards, streaks, a student analysis board, a syllabus-based study plan with reminders, paid enrollment through a pluggable payment provider, and a role-based admin portal.
 
