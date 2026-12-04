@@ -20,7 +20,7 @@ function safeNext(next: unknown) {
 export async function registerAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   let ok = false;
   const res = await runAction(async () => {
-    const { session } = await auth.register(formToObject(fd, ["acceptTerms"]), {
+    const { session } = await auth.register(formToObject(fd, ["acceptTerms", "confirmAge"]), {
       ip: await clientIp(),
       userAgent: await userAgent(),
     });

@@ -24,6 +24,9 @@ const schema = z.object({
   INVOICE_SELLER_NAME: z.string().default("UPSC Test Series"),
   INVOICE_SELLER_ADDRESS: z.string().default(""),
   INVOICE_SELLER_GSTIN: z.string().optional(),
+  CONTACT_EMAIL: z.string().optional(),
+  CONTACT_PHONE: z.string().optional(),
+  GRIEVANCE_NAME: z.string().optional(),
 });
 
 export type Env = z.infer<typeof schema>;

@@ -2,10 +2,12 @@ import type { Prisma } from "@/generated/prisma/client";
 import { prisma, type Tx } from "../db";
 import { logUnexpected } from "../errors";
 import { logEvent } from "../log";
+import { EMAIL_LOG_DAYS } from "@/lib/legal";
 import { renderEmail, type EmailTemplates, type TemplateName } from "./templates";
 import { getEmailTransport } from "./transport";
 
 const MAX_ATTEMPTS = 6;
+const FORGOTTEN = "removed@invalid.local";
 
 /**
  * Queue an email in the same transaction as the business change (transactional outbox).
@@ -28,6 +30,28 @@ export async function enqueueEmail<T extends TemplateName>(
       sendAfter: args.sendAfter ?? new Date(),
     },
   });
+}
+
+/**
+ * Remove a person's address and message data from the log, and stop emails still waiting. Rows are kept, not deleted:
+ * a concurrent worker may be updating one, and `dedupeKey` must keep working.
+ */
+export async function forgetRecipient(tx: Tx, to: string) {
+  await tx.emailOutbox.updateMany({ where: { to, status: "PENDING" }, data: { status: "FAILED" } });
+  await tx.emailOutbox.updateMany({ where: { to }, data: { to: FORGOTTEN, payload: {}, lastError: null } });
+}
+
+/** Remove addresses from finished emails older than EMAIL_LOG_DAYS (privacy policy). */
+export async function pruneEmailLog(now = new Date()) {
+  const { count } = await prisma.emailOutbox.updateMany({
+    where: {
+      status: { in: ["SENT", "FAILED"] },
+      to: { not: FORGOTTEN },
+      createdAt: { lt: new Date(now.getTime() - EMAIL_LOG_DAYS * 86400_000) },
+    },
+    data: { to: FORGOTTEN, payload: {}, lastError: null },
+  });
+  return count;
 }
 
 /** Deliver due emails. Safe to run concurrently: rows are claimed with a conditional update. */

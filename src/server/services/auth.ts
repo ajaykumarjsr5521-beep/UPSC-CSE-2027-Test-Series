@@ -6,10 +6,11 @@ import { hashPassword, verifyPassword, dummyVerify } from "../auth/password";
 import { randomToken, sha256 } from "../auth/crypto";
 import { createSession, revokeAllSessions } from "../auth/session";
 import { rateLimit } from "../rate-limit";
-import { enqueueEmail, kickOutbox } from "../email/outbox";
+import { enqueueEmail, forgetRecipient, kickOutbox } from "../email/outbox";
 import { audit } from "../audit";
 import { env } from "../env";
 import { isValidTimeZone } from "@/lib/time";
+import { MIN_AGE, TERMS_VERSION } from "@/lib/legal";
 import { lockNotebook } from "./notebook-sync";
 
 export const passwordSchema = z
@@ -29,6 +30,7 @@ export const registerSchema = z.object({
     .default("Asia/Kolkata")
     .refine((tz) => isValidTimeZone(tz), "Invalid timezone."),
   acceptTerms: z.literal(true, { error: "You must accept the terms and privacy policy." }),
+  confirmAge: z.literal(true, { error: `You must be ${MIN_AGE} or older to create an account.` }),
 });
 
 const TOKEN_TTL: Record<AuthTokenType, number> = {
@@ -85,12 +87,16 @@ export async function register(input: unknown, ctx: { ip: string; userAgent?: st
       },
     );
   }
+  const now = new Date();
   const user = await prisma.user.create({
     data: {
       name: data.name,
       email: data.email,
       passwordHash: await hashPassword(data.password),
       timezone: data.timezone,
+      termsAcceptedAt: now,
+      termsVersion: TERMS_VERSION,
+      ageConfirmedAt: now,
     },
   });
   await audit({ actorId: user.id, action: "user.register", entityType: "User", entityId: user.id });
@@ -249,7 +255,7 @@ export async function cancelAccountDeletion(userId: string) {
 }
 
 /**
- * Admin-processed deletion: anonymises personal data and removes sessions, attempts'
+ * Admin-processed deletion: anonymises personal data, support text and the email log, and removes sessions; attempts'
  * personal linkage stays only via the anonymised user row. Orders/payments are retained
  * (minimal fields) for tax/legal record keeping.
  */
@@ -284,6 +290,10 @@ export async function processAccountDeletion(actorId: string, userId: string) {
       where: { userId, category: "ACCOUNT_DELETION", status: { in: ["OPEN", "IN_PROGRESS"] } },
       data: { status: "RESOLVED" },
     });
+    // Free text can identify the person, including staff replies that quote them.
+    await tx.supportRequest.updateMany({ where: { userId }, data: { subject: "[removed]", message: "[removed]" } });
+    await tx.supportReply.updateMany({ where: { request: { userId } }, data: { body: "[removed]" } });
+    await forgetRecipient(tx, originalEmail); // before queueing the confirmation below
     await enqueueEmail(tx, {
       to: originalEmail,
       template: "account-deletion",
