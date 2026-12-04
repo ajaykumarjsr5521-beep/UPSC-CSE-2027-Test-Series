@@ -6,6 +6,7 @@ import { ActionForm, SubmitButton } from "@/components/form";
 import { enrollAction } from "@/app/actions/exam";
 import { Alert, Badge, PageHeader } from "@/components/ui";
 import { DIFFICULTY_LABEL, FORMAT_LABEL, formatPaise } from "@/lib/format";
+import { Price } from "@/components/Price";
 import { formatDate, formatDateTime } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
@@ -101,8 +102,13 @@ export default async function SeriesDetailPage({ params }: { params: Promise<{ s
           </section>
         </div>
         <aside className="card h-fit space-y-4">
-          <p className="text-3xl font-bold">
-            {isFree ? "Free" : formatPaise(series.product.pricePaise, series.product.currency)}
+          <p>
+            <Price
+              size="xl"
+              pricePaise={series.product.pricePaise}
+              compareAtPricePaise={series.product.compareAtPricePaise}
+              currency={series.product.currency}
+            />
           </p>
           <p className="text-sm text-slate-600">
             {FORMAT_LABEL[series.format]} · {series.paper === "CSAT" ? "CSAT Paper II" : "GS Paper I"} ·{" "}

@@ -26,6 +26,8 @@ export type SeedSeries = {
   paper: "GS1" | "CSAT";
   difficulty: "EASY" | "MEDIUM" | "HARD" | "MIXED";
   samplePriceRupees: number;
+  /** WI-028: sample original price shown struck through (dev data only). */
+  sampleCompareAtRupees?: number;
   features: string[];
   availableInDays?: number;
   tests: SeedTest[];
@@ -83,6 +85,7 @@ export const CATALOG: SeedSeries[] = [
     paper: "GS1",
     difficulty: "MIXED",
     samplePriceRupees: 499,
+    sampleCompareAtRupees: 799,
     features: sectionalFeatures,
     tests: [
       topicTest("ancient-india", "Ancient India", "history", "ancient-india", 8, 12, "MEDIUM", true),
@@ -110,6 +113,7 @@ export const CATALOG: SeedSeries[] = [
     paper: "GS1",
     difficulty: "MIXED",
     samplePriceRupees: 399,
+    sampleCompareAtRupees: 699,
     features: sectionalFeatures,
     tests: [
       topicTest("physical-geography", "Physical Geography", "geography", "physical-geography", 8, 12, "MEDIUM", true),
@@ -136,6 +140,7 @@ export const CATALOG: SeedSeries[] = [
     paper: "GS1",
     difficulty: "MIXED",
     samplePriceRupees: 499,
+    sampleCompareAtRupees: 799,
     features: sectionalFeatures,
     tests: [
       topicTest(
@@ -181,6 +186,7 @@ export const CATALOG: SeedSeries[] = [
     paper: "GS1",
     difficulty: "MIXED",
     samplePriceRupees: 449,
+    sampleCompareAtRupees: 749,
     features: sectionalFeatures,
     tests: [
       topicTest(
@@ -217,6 +223,7 @@ export const CATALOG: SeedSeries[] = [
     paper: "GS1",
     difficulty: "MIXED",
     samplePriceRupees: 399,
+    sampleCompareAtRupees: 699,
     features: sectionalFeatures,
     tests: [
       topicTest(
@@ -252,6 +259,7 @@ export const CATALOG: SeedSeries[] = [
     paper: "GS1",
     difficulty: "MIXED",
     samplePriceRupees: 399,
+    sampleCompareAtRupees: 699,
     features: sectionalFeatures,
     tests: [
       topicTest("biology-health", "Biology & Health", "science-tech", "biology-health", 8, 12, "EASY", true),
@@ -322,11 +330,12 @@ export const CATALOG: SeedSeries[] = [
     title: "CSAT — Section-wise Tests",
     summary: "Reading comprehension, quantitative aptitude and logical reasoning.",
     description:
-      "Section-wise CSAT (Paper II) practice. CSAT is qualifying (33%) — these tests help you secure it comfortably.",
+      "Section-wise CSAT (Paper II) practice. CSAT is qualifying (33%) — these tests help you practise for it.",
     format: "SECTIONAL",
     paper: "CSAT",
     difficulty: "MIXED",
     samplePriceRupees: 349,
+    sampleCompareAtRupees: 599,
     features: [
       "Original passages and problems",
       "Step-by-step solutions",
@@ -378,10 +387,11 @@ export const CATALOG: SeedSeries[] = [
     paper: "GS1",
     difficulty: "MIXED",
     samplePriceRupees: 799,
+    sampleCompareAtRupees: 1299,
     features: [
       "Full-syllabus spread",
       "UPSC-style marking (+2 / −0.66)",
-      "All-India style leaderboard",
+      "Leaderboard among platform users",
       "Rank & percentile trends",
     ],
     tests: Array.from({ length: 10 }, (_, i) => ({
@@ -407,8 +417,9 @@ export const CATALOG: SeedSeries[] = [
     paper: "GS1",
     difficulty: "HARD",
     samplePriceRupees: 1499,
+    sampleCompareAtRupees: 2499,
     features: [
-      "Exact Prelims pattern",
+      "Prelims question count, timing and marking",
       "Scheduled releases",
       "Leaderboard with tie-breaking",
       "Subject & topic analytics",
@@ -436,6 +447,7 @@ export const CATALOG: SeedSeries[] = [
     paper: "CSAT",
     difficulty: "MIXED",
     samplePriceRupees: 699,
+    sampleCompareAtRupees: 1199,
     availableInDays: 40,
     features: [
       "Paper II pattern",

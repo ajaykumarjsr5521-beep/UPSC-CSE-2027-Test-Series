@@ -146,17 +146,19 @@ enum ProductKind {
 }
 
 model Product {
-  id          String       @id @default(cuid())
-  kind        ProductKind
-  title       String
-  pricePaise  Int          @default(0) // 0 = free enrollment
-  currency    String       @default("INR") @db.Char(3)
-  isActive    Boolean      @default(true)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  testSeries  TestSeries?
-  orders      Order[]
-  enrollments Enrollment[]
+  id                  String       @id @default(cuid())
+  kind                ProductKind
+  title               String
+  pricePaise          Int          @default(0) // 0 = free enrollment
+  /// WI-028: optional original price shown struck through. Display only: never charged.
+  compareAtPricePaise Int?
+  currency            String       @default("INR") @db.Char(3)
+  isActive            Boolean      @default(true)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+  testSeries          TestSeries?
+  orders              Order[]
+  enrollments         Enrollment[]
 }
 
 enum TestFormat {

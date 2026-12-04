@@ -4,21 +4,30 @@ import { listCatalog } from "@/server/services/catalog";
 import { countPublishedTests } from "@/server/queries/student-pages";
 import { MainsComingSoonCard } from "@/components/MainsComingSoonCard";
 import { SeriesCard } from "@/components/SeriesCard";
-import { TAGLINE } from "@/lib/format";
+import { FreeTestsCard } from "@/components/FreeTestsCard";
+import { PRODUCT_NAME } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const user = await getCurrentUser();
   const [series, testCount] = await Promise.all([listCatalog({}, user), countPublishedTests()]);
-  const featured = series.filter((s) => s.availability === "AVAILABLE").slice(0, 3);
+  const featured = series.filter((s) => s.availability === "AVAILABLE").slice(0, 2);
+  // Free tests that can be taken now, full-length mocks first, for the free card in the popular row.
+  const freeNow = series
+    .flatMap((s) =>
+      s.tests
+        .filter((t) => (t.free || s.isFree) && t.live)
+        .map((t) => ({ ...t, seriesTitle: s.title, full: s.format === "FULL_LENGTH" })),
+    )
+    .sort((a, b) => Number(b.full) - Number(a.full));
   const freeTests = series.reduce((n, s) => n + (s.isFree ? s.testCount : s.freeTestCount), 0);
 
   return (
     <div className="space-y-16">
       <section className="rounded-2xl bg-gradient-to-br from-brand-900 to-brand-700 px-6 py-14 text-white sm:px-12">
-        <p className="text-sm font-semibold uppercase tracking-widest text-brand-100">UPSC CSE Prelims</p>
-        <h1 className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">{TAGLINE}</h1>
+        <p className="text-sm font-semibold uppercase tracking-widest text-brand-100">UPSC CSE Prelims 2027</p>
+        <h1 className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">{PRODUCT_NAME}</h1>
         <p className="mt-4 max-w-2xl text-lg text-brand-100">
           Section-wise tests, half-length and full-length mocks on the Prelims pattern — with negative marking, detailed
           explanations, rankings, streaks and a syllabus-based study plan.
@@ -55,7 +64,7 @@ export default async function Home() {
 
       <section aria-labelledby="how">
         <h2 id="how" className="text-2xl font-bold">
-          How {TAGLINE} works
+          How {PRODUCT_NAME} works
         </h2>
         <div className="mt-6 grid gap-4 md:grid-cols-4">
           {[
@@ -92,6 +101,7 @@ export default async function Home() {
           </Link>
         </div>
         <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {freeNow.length > 0 && <FreeTestsCard tests={freeNow.slice(0, 4)} total={freeNow.length} />}
           {featured.map((s) => (
             <SeriesCard key={s.id} s={s} />
           ))}
