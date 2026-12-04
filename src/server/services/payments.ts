@@ -5,6 +5,7 @@ import { AppError, logUnexpected, notFound, parseOrThrow } from "../errors";
 import { logEvent } from "../log";
 import type { SessionUser } from "../auth/session";
 import { getPaymentProvider } from "../payments";
+import { PAYMENTS_CLOSED_MESSAGE } from "../payments/disabled";
 import type { ProviderPayment, WebhookEventParsed } from "../payments/provider";
 import { randomToken } from "../auth/crypto";
 import { enqueueEmail, kickOutbox } from "../email/outbox";
@@ -95,6 +96,8 @@ export async function beginEnrollment(user: SessionUser, seriesId: string) {
   }
 
   const provider = getPaymentProvider();
+  // PAYMENT_PROVIDER=none: refuse before creating an order, so no FAILED orders pile up.
+  if (provider.name === "none") throw new AppError("PAYMENT", PAYMENTS_CLOSED_MESSAGE);
   // Reuse a recent unpaid order for the same product at the same price (avoids duplicate orders on retries).
   const reusable = await prisma.order.findFirst({
     where: {

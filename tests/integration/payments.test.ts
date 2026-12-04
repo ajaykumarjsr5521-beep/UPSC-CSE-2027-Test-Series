@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { prisma } from "@/server/db";
-import { getPaymentProvider } from "@/server/payments";
+import { getPaymentProvider, setPaymentProvider } from "@/server/payments";
+import { DisabledProvider } from "@/server/payments/disabled";
 import { SandboxProvider } from "@/server/payments/sandbox";
 import { beginEnrollment, confirmCheckout, handleWebhook, refundOrder, cancelOrder } from "@/server/services/payments";
 import { checkTestAccess } from "@/server/services/catalog";
@@ -173,5 +174,24 @@ describe("payments", () => {
     const fx = await createPublishedTest({});
     const user = await createUser({ verified: false });
     await expect(beginEnrollment(user, fx.series.id)).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("with payments switched off (PAYMENT_PROVIDER=none), paid series are refused without an order; free ones still enroll", async () => {
+    setPaymentProvider(new DisabledProvider());
+    try {
+      const paid = await createPublishedTest({ access: "ENROLLED", pricePaise: 49900 });
+      const user = await createUser();
+      await expect(beginEnrollment(user, paid.series.id)).rejects.toMatchObject({
+        code: "PAYMENT",
+        message: expect.stringContaining("opens soon"),
+      });
+      expect(await prisma.order.count()).toBe(0);
+      expect(await checkTestAccess(user, paid.test.id)).toEqual({ ok: false, reason: "ENROLL" });
+
+      const free = await createPublishedTest({ access: "ENROLLED", pricePaise: 0 });
+      expect(await beginEnrollment(user, free.series.id)).toEqual({ kind: "enrolled" });
+    } finally {
+      setPaymentProvider(null);
+    }
   });
 });

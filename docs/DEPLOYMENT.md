@@ -20,11 +20,31 @@ Copy `.env.example`. All secrets must come from your platform's secret store —
 | `APP_URL` | yes | Public HTTPS origin, used in emails, CSRF origin checks and callbacks |
 | `SESSION_SECRET` | yes | ≥ 32 random bytes |
 | `CRON_SECRET` | yes | Bearer token for `/api/cron/*` |
-| `EMAIL_TRANSPORT`, `SMTP_*`, `EMAIL_FROM` | yes | SMTP provider credentials |
-| `PAYMENT_PROVIDER` | yes | `razorpay` in production (`sandbox` is refused when `NODE_ENV=production`) |
+| `EMAIL_TRANSPORT`, `SMTP_*`, `EMAIL_FROM` | yes | SMTP provider credentials, or `EMAIL_TRANSPORT=resend` + `RESEND_API_KEY` where the host blocks SMTP |
+| `PAYMENT_PROVIDER` | yes | `razorpay` in production, or `none` to run with paid enrollment off (`sandbox` is refused when `NODE_ENV=production`) |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | yes | From the Razorpay dashboard |
 | `INVOICE_SELLER_NAME`, `INVOICE_SELLER_ADDRESS`, `INVOICE_SELLER_GSTIN` | yes | Printed on receipts and, except the GSTIN, on the terms and privacy pages. An individual seller uses their legal name |
 | `CONTACT_EMAIL`, `CONTACT_PHONE`, `GRIEVANCE_NAME` | yes | Contact and complaints details on the terms and privacy pages. Each is hidden when unset |
+
+## Free tier: Render + Neon + Resend + cron-job.org (WI-029)
+
+₹0 hosting for a soft launch with free tests only. Limits: Render free sleeps after 15 idle minutes and has 0.1 CPU / 512 MB; Neon free has 100 CU-hours a month and 1 GB; Resend free sends 100 emails a day. Move to paid plans before heavy traffic.
+
+1. **Neon** (neon.com): create a project in **AWS Asia Pacific (Singapore)**, Postgres 16+. In the compute settings set the size to a fixed **0.25 CU** (autoscaling spends CU-hours faster). Copy the **direct** connection string (host without `-pooler`), ending `?sslmode=require`. Neon's certificate is publicly trusted, so no CA setup is needed.
+2. **Resend** (resend.com): add your domain and publish the DNS records it shows (SPF, DKIM; add a DMARC record too). Create an API key with sending access. Until the domain is verified, Resend only delivers to your own address.
+3. **Render** (render.com): New → **Blueprint** → this repository. `render.yaml` creates the web service; fill in the `sync: false` values (`APP_URL` = `https://<service>.onrender.com`, the Neon `DATABASE_URL`, `RESEND_API_KEY`, `EMAIL_FROM`, seller and contact details). The container runs `prisma migrate deploy` on every start.
+4. **Seed once**, from your machine: `NODE_ENV=production DATABASE_URL="<neon url>" SEED_ADMIN_EMAIL=… SEED_ADMIN_PASSWORD=… npm run db:seed`. Then sign in at `/login`, change the password, and in `/admin/series` unpublish or archive what you do not want to show.
+5. **cron-job.org** (free): create these jobs. The DB jobs use method **POST** with header `Authorization: Bearer <CRON_SECRET>` (copy the generated value from Render → Environment).
+
+| Job | URL | Schedule |
+| --- | --- | --- |
+| Keep awake (no DB) | `GET https://<app>/api/health/live` | every 10 minutes |
+| `outbox`, `finalize-attempts`, `reminders`, `notebook-sync` | `POST https://<app>/api/cron/<job>` | every 30 minutes, all at :00 and :30 so the database wakes once |
+| `cleanup` | `POST https://<app>/api/cron/cleanup` | daily, 03:00 |
+
+`reconcile-payments` is not needed while `PAYMENT_PROVIDER=none`. Do not point an uptime monitor at `/api/health` (it queries the database and keeps Neon awake); use `/api/health/live`. Emails are sent during the request that triggers them, so the 30-minute `outbox` run only retries failures.
+
+6. **Custom domain** (optional): Render → Settings → Custom Domains, add the DNS record, then set `APP_URL` to the new HTTPS origin and redeploy.
 
 ## Email provider setup
 

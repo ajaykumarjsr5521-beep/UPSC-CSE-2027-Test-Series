@@ -1,5 +1,6 @@
 import { env } from "../env";
 import type { PaymentProvider } from "./provider";
+import { DisabledProvider } from "./disabled";
 import { RazorpayProvider } from "./razorpay";
 import { SandboxProvider } from "./sandbox";
 
@@ -18,7 +19,9 @@ export function getPaymentProvider(): PaymentProvider {
   instance =
     e.PAYMENT_PROVIDER === "razorpay"
       ? new RazorpayProvider(e.RAZORPAY_KEY_ID ?? "", e.RAZORPAY_KEY_SECRET ?? "", e.RAZORPAY_WEBHOOK_SECRET ?? "")
-      : new SandboxProvider(e.SANDBOX_PAYMENT_SECRET ?? "");
+      : e.PAYMENT_PROVIDER === "none"
+        ? new DisabledProvider()
+        : new SandboxProvider(e.SANDBOX_PAYMENT_SECRET ?? "");
   return instance;
 }
 

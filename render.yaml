@@ -1,0 +1,44 @@
+# Render Blueprint (WI-029): free web service built from the Dockerfile. Postgres is external (Neon free tier).
+# Render dashboard → New → Blueprint → pick this repo. Values marked `sync: false` are asked for on first deploy.
+# Full steps: docs/DEPLOYMENT.md → "Free tier: Render + Neon + Resend + cron-job.org".
+services:
+  - type: web
+    name: arjuna-test-series
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    # No database query: lets Neon scale to zero between real requests.
+    healthCheckPath: /api/health/live
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_URL
+        sync: false # https://<service>.onrender.com, or your domain once added
+      - key: DATABASE_URL
+        sync: false # Neon direct (non-pooler) connection string, with ?sslmode=require
+      - key: DATABASE_POOL_MAX
+        value: "5"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      - key: EMAIL_TRANSPORT
+        value: resend # Render free blocks outbound SMTP
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false # e.g. Arjuna Test Series <no-reply@yourdomain.in>, on a domain verified in Resend
+      - key: PAYMENT_PROVIDER
+        value: none # free tests only; switch to razorpay after WI-001
+      - key: INVOICE_SELLER_NAME
+        sync: false
+      - key: INVOICE_SELLER_ADDRESS
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false
+      - key: CONTACT_PHONE
+        sync: false
+      - key: GRIEVANCE_NAME
+        sync: false
