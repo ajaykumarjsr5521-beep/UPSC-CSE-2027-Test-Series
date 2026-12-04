@@ -13,6 +13,8 @@ Original UPSC CSE Prelims questions for the test series. Every file here is **dr
 | `gs1-mock-02.csv` | **GS Paper I, Full-length Mock 2** (harder): 100 questions in paper order (`p27-m02-q001` to `q100`). |
 | `gs1-mock-02.md` | Reviewer sheet for Mock 2. |
 | `build_mock02.py`, `gs1_mock02_batch01.py` … `batch04.py` | Builder and question sources for Mock 2. Batch 1 is static history, polity and geography. Batch 2 is static economy, environment and science. Batch 3 is current affairs (2025 – November 2026). Batch 4 fills the blueprint, mostly history and international relations. |
+| `gs1-mock-03.csv`, `gs1-mock-03.md` | **GS Paper I, Full-length Mock 3** (static-leaning): 100 questions (`p27-m03-q001` to `q100`) and its reviewer sheet. |
+| `build_mock03.py`, `gs1_mock03_batch01.py` … `batch04.py` | Builder and question sources for Mock 3. Batch 1 is static history, geography and polity. Batch 2 is static economy, environment and science. Batch 3 is current affairs (2024 – November 2026). Batch 4 fills the blueprint. |
 | `reviewer_sheet.py` | Writes a reviewer sheet from a mock CSV. Run `python reviewer_sheet.py <mock.csv> <sheet.md> <title> <builder> <sources> <originality>`. |
 | `qbank.py` | Shared helpers: the standard UPSC option sets and the CSV writer, which checks that every explanation has a `Source:` line. |
 | `originality_check.py` | Reports 8-word sequences shared between a CSV and a folder of extracted knowledge-base text, ignoring standard UPSC format wording. Run `python originality_check.py <batch.csv> <text-folder>`. |
@@ -80,4 +82,4 @@ Using Mains material: past Mains themes (for example Pahari painting, schools of
 
 ## Originality check
 
-Before each batch is committed, compare every 8-word sequence of each stem and explanation against the text extracted from the knowledge base. Any match longer than standard phrasing (for example the wording of a constitutional article) is rewritten. Record the result in the batch's work item.
+Before each batch is committed, compare every 8-word sequence of each stem and explanation against the text extracted from the knowledge base. Also run the same check against the earlier mocks in this folder, so that a later mock does not test a fact an earlier one already tested. Any match longer than standard phrasing (for example the wording of a constitutional article) is rewritten. Record the result in the batch's work item.
