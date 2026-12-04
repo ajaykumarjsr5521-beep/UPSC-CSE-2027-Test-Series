@@ -753,6 +753,10 @@ export const seriesSchema = z.object({
         .slice(0, 12),
     ),
   priceRupees: z.coerce.number().min(0, "Price cannot be negative.").max(100000),
+  compareAtRupees: z
+    .union([z.literal(""), z.coerce.number().min(0, "Price cannot be negative.").max(100000)])
+    .optional()
+    .transform((v) => (v === "" || v === undefined || v === 0 ? null : v)),
   availableFrom: z
     .string()
     .optional()
@@ -770,26 +774,41 @@ export async function saveSeries(actor: SessionUser, seriesId: string | null, in
   assertCan(actor, "content.edit");
   const d = parseOrThrow(seriesSchema, input);
   const pricePaise = Math.round(d.priceRupees * 100);
-  const { priceRupees: _p, ...fields } = d;
+  const compareAtPricePaise = d.compareAtRupees === null ? null : Math.round(d.compareAtRupees * 100);
+  if (compareAtPricePaise !== null && compareAtPricePaise <= pricePaise) {
+    const msg = "The original price must be higher than the price, or left empty.";
+    throw new AppError("VALIDATION", msg, { compareAtRupees: msg });
+  }
+  const { priceRupees: _p, compareAtRupees: _c, ...fields } = d;
   try {
     return await prisma.$transaction(async (tx) => {
       if (seriesId) {
         const before = await tx.testSeries.findUniqueOrThrow({ where: { id: seriesId }, include: { product: true } });
         const s = await tx.testSeries.update({ where: { id: seriesId }, data: fields });
-        await tx.product.update({ where: { id: before.productId }, data: { pricePaise, title: d.title } });
+        await tx.product.update({
+          where: { id: before.productId },
+          data: { pricePaise, compareAtPricePaise, title: d.title },
+        });
         await audit(
           {
             actorId: actor.id,
             action: "series.update",
             entityType: "TestSeries",
             entityId: s.id,
-            details: { priceFrom: before.product.pricePaise, priceTo: pricePaise },
+            details: {
+              priceFrom: before.product.pricePaise,
+              priceTo: pricePaise,
+              compareAtFrom: before.product.compareAtPricePaise,
+              compareAtTo: compareAtPricePaise,
+            },
           },
           tx,
         );
         return s;
       }
-      const product = await tx.product.create({ data: { kind: "TEST_SERIES", title: d.title, pricePaise } });
+      const product = await tx.product.create({
+        data: { kind: "TEST_SERIES", title: d.title, pricePaise, compareAtPricePaise },
+      });
       const s = await tx.testSeries.create({ data: { ...fields, productId: product.id } });
       await audit(
         {
@@ -797,7 +816,7 @@ export async function saveSeries(actor: SessionUser, seriesId: string | null, in
           action: "series.create",
           entityType: "TestSeries",
           entityId: s.id,
-          details: { pricePaise },
+          details: { pricePaise, compareAtPricePaise },
         },
         tx,
       );

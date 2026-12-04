@@ -22,7 +22,7 @@ export async function getSeriesAdmin(id: string) {
   return prisma.testSeries.findUnique({
     where: { id },
     include: {
-      product: { select: { id: true, pricePaise: true, currency: true } },
+      product: { select: { id: true, pricePaise: true, compareAtPricePaise: true, currency: true } },
       tests: {
         orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
         select: {

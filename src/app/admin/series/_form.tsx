@@ -9,10 +9,12 @@ export function SeriesForm({
   action,
   series,
   pricePaise,
+  compareAtPricePaise,
 }: {
   action: Action;
   series?: TestSeries | null;
   pricePaise?: number;
+  compareAtPricePaise?: number | null;
 }) {
   return (
     <ActionForm action={action} className="card space-y-4">
@@ -86,6 +88,16 @@ export function SeriesForm({
           required
           defaultValue={pricePaise !== undefined ? (pricePaise / 100).toFixed(2) : "0"}
           hint="0 makes the series free to enroll."
+        />
+        <Field
+          name="compareAtRupees"
+          label="Original price (₹, optional)"
+          type="number"
+          min={0}
+          max={100000}
+          step="0.01"
+          defaultValue={compareAtPricePaise ? (compareAtPricePaise / 100).toFixed(2) : ""}
+          hint="Shown struck through beside the price. Use only a real earlier or list price; leave empty for none."
         />
         <Field name="sortOrder" label="Sort order" type="number" min={0} defaultValue={series?.sortOrder ?? 0} />
       </div>

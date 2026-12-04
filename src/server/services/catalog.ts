@@ -114,12 +114,19 @@ export async function listCatalog(filters: CatalogFilters, user: SessionUser | n
       product: true,
       tests: {
         where: { status: "PUBLISHED" },
+        orderBy: [{ sortOrder: "asc" }],
         select: {
           id: true,
+          title: true,
           format: true,
+          difficulty: true,
           durationMinutes: true,
           access: true,
+          status: true,
           publishAt: true,
+          availableUntil: true,
+          currentVersionId: true,
+          _count: { select: { questions: true } },
           topics: {
             select: { topic: { select: { name: true, slug: true, subject: { select: { name: true, slug: true } } } } },
           },
@@ -160,6 +167,7 @@ export async function listCatalog(filters: CatalogFilters, user: SessionUser | n
       availability: seriesAvailability(s, now),
       availableFrom: s.availableFrom,
       pricePaise: s.product.pricePaise,
+      compareAtPricePaise: s.product.compareAtPricePaise,
       currency: s.product.currency,
       testCount: s.tests.length,
       liveTestCount: s.tests.filter((t) => !t.publishAt || t.publishAt <= now).length,
@@ -170,8 +178,47 @@ export async function listCatalog(filters: CatalogFilters, user: SessionUser | n
       topics: [...topics.values()],
       enrolled: enrolled.has(s.productId),
       isFree: s.product.pricePaise === 0,
+      /** WI-027: per-test rows for the catalogue. Titles and counts only, never question content. */
+      tests: s.tests.map((t) => ({
+        id: t.id,
+        title: t.title,
+        difficulty: t.difficulty,
+        durationMinutes: t.durationMinutes,
+        questionCount: t._count.questions,
+        free: t.access === "FREE",
+        publishAt: t.publishAt,
+        live: isTestLive(t, s, now),
+      })),
     };
   });
+}
+
+export type CatalogSeries = Awaited<ReturnType<typeof listCatalog>>[number];
+
+/** WI-027: how many of the given tests the student has attempted at least once. */
+export async function countAttemptedTests(userId: string, testIds: string[]) {
+  if (!testIds.length) return 0;
+  const rows = await prisma.attempt.findMany({
+    where: { userId, testId: { in: testIds } },
+    distinct: ["testId"],
+    select: { testId: true },
+  });
+  return rows.length;
+}
+
+/** WI-027: exam patterns for the "Exam pattern" tab, with marks as plain numbers. */
+export async function listExamPatterns() {
+  const rows = await prisma.examPattern.findMany({ orderBy: [{ paper: "asc" }, { questionCount: "desc" }] });
+  return rows.map((r) => ({
+    key: r.key,
+    name: r.name,
+    paper: r.paper,
+    format: r.format,
+    questionCount: r.questionCount,
+    durationMinutes: r.durationMinutes,
+    marksPerCorrect: Number(r.marksPerCorrect),
+    negativeMarks: Number(r.negativeMarks),
+  }));
 }
 
 export async function getSeriesDetail(slug: string, user: SessionUser | null, now = new Date()) {
