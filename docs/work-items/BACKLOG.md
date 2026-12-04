@@ -14,7 +14,8 @@ Ordered by priority, then by ID. Every work item file in this folder must appear
 | [WI-001](WI-001-verify-razorpay-in-test-mode.md) | Verify the Razorpay adapter end to end in Razorpay test mode | Ops | P0 | Proposed | SPEC-003, ADR-0007 |
 | [WI-002](WI-002-error-tracking-logging-and-alerts.md) | Error tracking, structured logs and production alerts | Ops | P1 | In progress | ADR-0014 |
 | [WI-003](WI-003-backup-and-restore-drill.md) | Backups, point-in-time recovery and a documented restore drill | Ops | P1 | Proposed | ADR-0003 |
-| [WI-004](WI-004-legal-review-of-policies.md) | Legal review of terms, privacy, refund and integrity policies | Chore | P1 | Proposed | ADR-0010 |
+| [WI-004](WI-004-legal-review-of-policies.md) | Owner review of terms, privacy, refund and integrity policies (no lawyer or CA) | Chore | P1 | In progress | ADR-0010 |
+| [WI-022](WI-022-self-managed-policies-and-consent.md) | Plain-language policies, proof of consent, 18+ and fuller deletion | Feature | P1 | In review | SPEC-004, ADR-0008 |
 | [WI-005](WI-005-replace-sample-question-content.md) | Replace or review the sample question bank before launch | Chore | P1 | Proposed | — |
 | [WI-018](WI-018-mistake-notebook.md) | Let students retry the questions they got wrong, skipped or bookmarked | Feature | P1 | In review | SPEC-007, ADR-0005, ADR-0015 |
 | [WI-025](WI-025-original-prelims-question-bank.md) | Build an original Prelims 2027 test series (GS Paper I mocks first) | Chore | P1 | In progress | SPEC-005 |

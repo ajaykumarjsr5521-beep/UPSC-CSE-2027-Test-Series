@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { ActionForm, Checkbox, Field, SubmitButton } from "@/components/form";
 import { registerAction } from "@/app/actions/auth";
 import { getCurrentUser } from "@/server/auth/current";
+import { MIN_AGE } from "@/lib/legal";
 import TimezoneInput from "@/components/TimezoneInput";
 
 export const metadata: Metadata = { title: "Create account" };
@@ -56,6 +57,7 @@ export default async function RegisterPage() {
               </>
             }
           />
+          <Checkbox name="confirmAge" label={`I am ${MIN_AGE} or older.`} />
           <SubmitButton className="btn-primary w-full" pendingText="Creating account…">
             Create account
           </SubmitButton>

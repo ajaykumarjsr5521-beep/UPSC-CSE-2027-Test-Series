@@ -16,7 +16,8 @@ export default function IntegrityPolicyPage() {
         <h2 className="text-lg font-semibold">Consent</h2>
         <p className="text-sm text-slate-700">
           Before every test you are shown this policy and must confirm that you accept it. Practice mode records events
-          but never terminates an attempt.
+          but never terminates an attempt. If a timed attempt ends by accident, you can take the test again at no extra
+          cost while it is open and you have access. Only your first timed attempt is ranked.
         </p>
         <h2 className="text-lg font-semibold">Scoring and rankings</h2>
         <p className="text-sm text-slate-700">

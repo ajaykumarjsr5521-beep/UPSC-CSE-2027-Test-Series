@@ -4,6 +4,8 @@ import * as auth from "@/server/services/auth";
 import { validateSessionToken } from "@/server/auth/session";
 import { randomToken, sha256 } from "@/server/auth/crypto";
 import { setUserRole, setUserStatus } from "@/server/services/admin";
+import { EMAIL_LOG_DAYS, TERMS_VERSION } from "@/lib/legal";
+import { enqueueEmail, pruneEmailLog } from "@/server/email/outbox";
 import { createUser, resetDb } from "../helpers";
 
 const ctx = () => ({ ip: `10.0.0.${Math.floor(Math.random() * 250)}`, userAgent: "vitest" });
@@ -19,10 +21,15 @@ describe("authentication", () => {
         password: "StrongPass123",
         timezone: "Asia/Kolkata",
         acceptTerms: true,
+        confirmAge: true,
       },
       ctx(),
     );
     expect(user.email).toBe("asha@example.com");
+    // SPEC-004 AC-10: proof of consent
+    expect(user.termsVersion).toBe(TERMS_VERSION);
+    expect(user.termsAcceptedAt).toBeInstanceOf(Date);
+    expect(user.ageConfirmedAt).toBeInstanceOf(Date);
     expect(user.passwordHash).not.toContain("StrongPass123");
     expect(user.passwordHash.startsWith("$argon2id$")).toBe(true);
     expect((await validateSessionToken(session.token))?.id).toBe(user.id);
@@ -34,14 +41,20 @@ describe("authentication", () => {
   it("rejects duplicate emails, weak passwords and missing consent with field errors", async () => {
     await createUser({ email: "dup@example.com" });
     await expect(
-      auth.register({ name: "X Y", email: "dup@example.com", password: "StrongPass123", acceptTerms: true }, ctx()),
+      auth.register(
+        { name: "X Y", email: "dup@example.com", password: "StrongPass123", acceptTerms: true, confirmAge: true },
+        ctx(),
+      ),
     ).rejects.toMatchObject({ code: "CONFLICT" });
     await expect(
-      auth.register({ name: "X Y", email: "new@example.com", password: "short", acceptTerms: true }, ctx()),
+      auth.register(
+        { name: "X Y", email: "new@example.com", password: "short", acceptTerms: true, confirmAge: true },
+        ctx(),
+      ),
     ).rejects.toMatchObject({ code: "VALIDATION", fieldErrors: { password: expect.any(String) } });
     await expect(
       auth.register({ name: "X Y", email: "new2@example.com", password: "StrongPass123" }, ctx()),
-    ).rejects.toMatchObject({ fieldErrors: { acceptTerms: expect.any(String) } });
+    ).rejects.toMatchObject({ fieldErrors: { acceptTerms: expect.any(String), confirmAge: expect.any(String) } });
   });
 
   it("login uses a generic error for wrong password and unknown email", async () => {
@@ -146,5 +159,52 @@ describe("authentication", () => {
     expect(after.email).not.toContain("bye@");
     expect(after.name).toBe("Deleted user");
     await expect(auth.login({ email: "bye@example.com", password: "ByePass12345" }, ctx())).rejects.toBeTruthy();
+  });
+
+  it("account deletion removes support text and the email log, but still sends the confirmation (AC-11)", async () => {
+    const admin = await createUser({ role: "ADMIN" });
+    const other = await createUser({ email: "other@example.com" });
+    const u = await createUser({ email: "gone@example.com", password: "GonePass12345" });
+    for (const userId of [u.id, other.id])
+      await prisma.supportRequest.create({
+        data: {
+          userId,
+          category: "GENERAL",
+          subject: "Call me",
+          message: "I am Gone Person, 98765",
+          replies: { create: { authorId: admin.id, body: "Dear Gone Person" } },
+        },
+      });
+    await auth.requestAccountDeletion(u.id, { password: "GonePass12345" });
+    await auth.processAccountDeletion(admin.id, u.id);
+
+    const mine = await prisma.supportRequest.findMany({ where: { userId: u.id }, include: { replies: true } });
+    expect(mine).toHaveLength(2);
+    expect(JSON.stringify(mine)).not.toMatch(/Gone Person|Call me/);
+    const theirs = await prisma.supportRequest.findFirstOrThrow({
+      where: { userId: other.id },
+      include: { replies: true },
+    });
+    expect(theirs.subject).toBe("Call me");
+    expect(theirs.replies[0].body).toBe("Dear Gone Person");
+
+    const left = await prisma.emailOutbox.findMany({ where: { to: "gone@example.com" } });
+    expect(left).toHaveLength(1); // only the "completed" confirmation
+    expect(left[0]).toMatchObject({ status: "PENDING", payload: { stage: "completed" } });
+    expect(await prisma.emailOutbox.count({ where: { to: "removed@invalid.local", status: "PENDING" } })).toBe(0);
+  });
+
+  it("the cleanup job removes addresses from old finished emails only (AC-12)", async () => {
+    const payload = { name: "A", stage: "requested" } as const;
+    for (const to of ["old@example.com", "new@example.com", "waiting@example.com"])
+      await enqueueEmail(prisma, { to, template: "account-deletion", payload });
+    const old = new Date(Date.now() - (EMAIL_LOG_DAYS + 1) * 86400_000);
+    await prisma.emailOutbox.updateMany({ where: { to: "old@example.com" }, data: { status: "SENT", createdAt: old } });
+    await prisma.emailOutbox.updateMany({ where: { to: "new@example.com" }, data: { status: "SENT" } });
+    await prisma.emailOutbox.updateMany({ where: { to: "waiting@example.com" }, data: { createdAt: old } });
+    expect(await pruneEmailLog()).toBe(1);
+    expect(await pruneEmailLog()).toBe(0);
+    const to = (await prisma.emailOutbox.findMany()).map((e) => e.to).sort();
+    expect(to).toEqual(["new@example.com", "removed@invalid.local", "waiting@example.com"]);
   });
 });

@@ -1,4 +1,4 @@
-import { processOutbox } from "./email/outbox";
+import { processOutbox, pruneEmailLog } from "./email/outbox";
 import { sendDueReminders } from "./services/study-plan";
 import { reconcilePendingOrders } from "./services/payments";
 import { finalizeExpiredAttempts } from "./services/attempts";
@@ -17,7 +17,7 @@ export const JOBS = {
     await pruneRateLimits();
     const s = await prisma.session.deleteMany({ where: { expiresAt: { lt: new Date() } } });
     const t = await prisma.authToken.deleteMany({ where: { expiresAt: { lt: new Date(Date.now() - 7 * 86400_000) } } });
-    return { sessions: s.count, tokens: t.count };
+    return { sessions: s.count, tokens: t.count, emails: await pruneEmailLog() };
   },
 } as const;
 export type JobName = keyof typeof JOBS;

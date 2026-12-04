@@ -23,7 +23,8 @@ Copy `.env.example`. All secrets must come from your platform's secret store —
 | `EMAIL_TRANSPORT`, `SMTP_*`, `EMAIL_FROM` | yes | SMTP provider credentials |
 | `PAYMENT_PROVIDER` | yes | `razorpay` in production (`sandbox` is refused when `NODE_ENV=production`) |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | yes | From the Razorpay dashboard |
-| `INVOICE_SELLER_NAME`, `INVOICE_SELLER_ADDRESS`, `INVOICE_SELLER_GSTIN` | yes | Printed on receipts |
+| `INVOICE_SELLER_NAME`, `INVOICE_SELLER_ADDRESS`, `INVOICE_SELLER_GSTIN` | yes | Printed on receipts and, except the GSTIN, on the terms and privacy pages. An individual seller uses their legal name |
+| `CONTACT_EMAIL`, `CONTACT_PHONE`, `GRIEVANCE_NAME` | yes | Contact and complaints details on the terms and privacy pages. Each is hidden when unset |
 
 ## Email provider setup
 
@@ -55,7 +56,7 @@ Any SMTP provider works (Amazon SES, Postmark, SendGrid, Mailgun, Zoho, …):
 | `notebook-sync` | every 15 minutes. After first deploying the mistake notebook, run it until it returns `scanned: 0` |
 | `reminders` | every 15 minutes |
 | `reconcile-payments` | every 15 minutes |
-| `cleanup` | daily |
+| `cleanup` | daily. Also removes addresses from emails older than 90 days, as the privacy policy promises |
 
 `curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://<domain>/api/cron/<job>` — use your platform's scheduler, a Kubernetes CronJob, or the `cron` sidecar in `docker-compose.prod.yml`.
 
@@ -105,7 +106,7 @@ Event names are an interface: `tests/integration/log-events.test.ts` pins most o
 **Payments**
 - [ ] Razorpay live keys + webhook secret set; webhook URL reachable; test-mode run completed (see above).
 - [ ] Reconcile job scheduled; finance reviews `/admin` reports and refunds; GST/invoice details (`INVOICE_SELLER_*`) verified by an accountant.
-- [ ] Refund policy and terms reviewed by counsel (`/terms`, `/privacy` are templates).
+- [ ] Owner has read `/terms`, `/privacy` and `/integrity-policy`, and set the seller and contact variables (WI-004; no counsel review, by decision).
 
 **Secrets**
 - [ ] All secrets in a secret manager; none in the repo, images or logs; rotation procedure documented (rotating `SESSION_SECRET` is safe — sessions are DB-backed).

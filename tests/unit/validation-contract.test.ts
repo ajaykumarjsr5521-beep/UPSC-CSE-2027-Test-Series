@@ -72,6 +72,7 @@ describe("validation contract: accounts", () => {
         "code": "VALIDATION",
         "fieldErrors": {
           "acceptTerms": "You must accept the terms and privacy policy.",
+          "confirmAge": "You must be 18 or older to create an account.",
           "email": "This field is required.",
           "name": "This field is required.",
           "password": "This field is required.",
@@ -86,12 +87,14 @@ describe("validation contract: accounts", () => {
         password: "abc",
         timezone: "Mars/Olympus",
         acceptTerms: false,
+        confirmAge: false,
       }),
     ).toMatchInlineSnapshot(`
       {
         "code": "VALIDATION",
         "fieldErrors": {
           "acceptTerms": "You must accept the terms and privacy policy.",
+          "confirmAge": "You must be 18 or older to create an account.",
           "email": "Enter a valid email address.",
           "name": "Enter your name.",
           "password": "Use at least 10 characters.",
@@ -106,6 +109,7 @@ describe("validation contract: accounts", () => {
           "code": "VALIDATION",
           "fieldErrors": {
             "acceptTerms": "You must accept the terms and privacy policy.",
+            "confirmAge": "You must be 18 or older to create an account.",
             "email": "Use at most 254 characters.",
             "name": "Use at most 80 characters.",
             "password": "This field is required.",
@@ -122,10 +126,12 @@ describe("validation contract: accounts", () => {
         email: "  Asha@Example.COM ",
         password: "Password123",
         acceptTerms: true,
+        confirmAge: true,
       }),
     ).toMatchInlineSnapshot(`
       {
         "acceptTerms": true,
+        "confirmAge": true,
         "email": "asha@example.com",
         "name": "Asha Rao",
         "password": "Password123",

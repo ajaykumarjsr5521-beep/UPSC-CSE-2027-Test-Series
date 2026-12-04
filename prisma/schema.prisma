@@ -44,6 +44,10 @@ model User {
   reminderLeadHours   Int        @default(24)
   deletionRequestedAt DateTime?
   deletedAt           DateTime?
+  /// Proof of consent at registration (SPEC-004 FR-10). Null for accounts created before it was recorded.
+  termsAcceptedAt     DateTime?
+  termsVersion        String?    @db.VarChar(20)
+  ageConfirmedAt      DateTime?
   lastLoginAt         DateTime?
   createdAt           DateTime   @default(now())
   updatedAt           DateTime   @updatedAt
