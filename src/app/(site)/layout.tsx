@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/server/auth/current";
 import { can } from "@/server/auth/permissions";
-import { PRODUCT_NAME, TAGLINE } from "@/lib/format";
+import { PRODUCT_NAME } from "@/lib/format";
+import { BrandLockup } from "@/components/Brand";
 import { logoutAction } from "@/app/actions/auth";
 import { countUnreadNotifications } from "@/server/queries/student-pages";
 
@@ -12,9 +13,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <Link href="/" className="flex flex-col leading-tight">
-            <span className="text-lg font-bold text-brand-800">{PRODUCT_NAME}</span>
-            <span className="text-xs font-medium text-slate-500">{TAGLINE}</span>
+          <Link href="/" aria-label={`${PRODUCT_NAME} home`}>
+            <BrandLockup />
           </Link>
           <nav aria-label="Main" className="flex flex-wrap items-center gap-1 text-sm">
             <Link className="btn-ghost" href="/series">
@@ -91,7 +91,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-4 py-6 text-sm text-slate-600">
           <p>
-            © {new Date().getFullYear()} {PRODUCT_NAME} · {TAGLINE} · UPSC CSE Prelims
+            © {new Date().getFullYear()} {PRODUCT_NAME} · UPSC CSE Prelims 2027
           </p>
           <nav aria-label="Footer" className="flex flex-wrap gap-4">
             <Link className="link" href="/integrity-policy">

@@ -68,8 +68,8 @@ export default function CheckoutClient({
         order_id: config.orderId,
         amount: config.amount,
         currency: config.currency,
-        name: "UPSC Test Series",
-        description: "UPSC Test Series 2027",
+        name: "Arjuna Test Series",
+        description: "Arjuna Test Series · UPSC CSE 2027",
         prefill: { name: user.name, email: user.email },
         handler: async (r: RazorpayResponse) => {
           try {

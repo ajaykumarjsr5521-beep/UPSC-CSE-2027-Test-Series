@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { requirePagePermission } from "@/server/auth/current";
 import { can, type Permission } from "@/server/auth/permissions";
 import { PRODUCT_NAME } from "@/lib/format";
+import { ArjunaMark } from "@/components/Brand";
 import { NavLinks, type NavItem } from "./_components/nav-links";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
@@ -29,7 +30,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <Link href="/admin" className="text-lg font-bold text-brand-800">
+          <Link href="/admin" className="flex items-center gap-2 text-lg font-bold text-brand-800">
+            <ArjunaMark className="h-8 w-8 shrink-0" />
             {PRODUCT_NAME} — Admin
           </Link>
           <div className="flex flex-wrap items-center gap-3 text-sm">
