@@ -1,0 +1,179 @@
+externalKey,subject,topic,difficulty,stem,choiceA,choiceB,choiceC,choiceD,correct,explanation
+p27-pilot-001,polity,constitutional-bodies,MEDIUM,"Consider the following statements about the Finance Commission of India:
+1. Article 280 requires the President to constitute it at the expiration of every fifth year, or earlier if the President considers it necessary.
+2. Its recommendations on sharing taxes between the Union and the States are binding on the Union Government.
+3. The Constitution itself lays down the qualifications of its Chairman and members.
+
+How many of the above statements are correct?",Only one,Only two,All three,None,A,"Statement 1 is correct: Article 280(1) provides for a Finance Commission within two years of the commencement of the Constitution and thereafter at the expiration of every fifth year or earlier. Statement 2 is incorrect: its recommendations are advisory; under Article 281 the President lays them before Parliament with an explanatory memorandum on the action taken. Statement 3 is incorrect: Article 280(2) leaves the qualifications to Parliament, which prescribed them in the Finance Commission (Miscellaneous Provisions) Act, 1951. Only one statement is correct.
+Source: Constitution of India, Articles 280 and 281."
+p27-pilot-002,polity,parliament-executive,EASY,"Consider the following statements:
+Statement-I: A Money Bill cannot be introduced in the Rajya Sabha.
+Statement-II: If a question arises whether a Bill is a Money Bill, the decision of the Speaker of the Lok Sabha is final.
+
+Which one of the following is correct in respect of the above statements?",Both Statement-I and Statement-II are correct and Statement-II explains Statement-I,"Both Statement-I and Statement-II are correct, but Statement-II does not explain Statement-I","Statement-I is correct, but Statement-II is incorrect","Statement-I is incorrect, but Statement-II is correct",B,"Both statements are correct. Article 109(1) bars the introduction of a Money Bill in the Council of States. Article 110(3) makes the Speaker's decision on whether a Bill is a Money Bill final. But the Speaker's power to certify a Bill does not explain why it must start in the Lok Sabha; that rule reflects the Lok Sabha's primacy in financial matters as the directly elected House to which the Council of Ministers is responsible (Article 75(3)).
+Source: Constitution of India, Articles 75, 109 and 110."
+p27-pilot-003,polity,constitution-framework,EASY,"Consider the following pairs:
+Article of the Constitution — Subject
+1. Article 21A — Free and compulsory education for children aged 6 to 14
+2. Article 40 — Organisation of village panchayats
+3. Article 48A — Protection of monuments and places of national importance
+4. Article 51A — Fundamental Duties
+
+How many of the above pairs are correctly matched?",Only one,Only two,Only three,All four,C,"Pairs 1, 2 and 4 are correct. Article 21A (86th Amendment, 2002) makes elementary education a Fundamental Right. Article 40 directs the State to organise village panchayats. Article 51A lists the Fundamental Duties (42nd Amendment, 1976). Pair 3 is incorrect: Article 48A (42nd Amendment) concerns protecting and improving the environment and safeguarding forests and wildlife; monuments of national importance are covered by Article 49.
+Source: Constitution of India, Parts III, IV and IVA."
+p27-pilot-004,polity,parliament-executive,MEDIUM,"Consider the following statements about the Tenth Schedule of the Constitution:
+1. It was added by the Constitution (Fifty-second Amendment) Act, 1985.
+2. A nominated member of a House is disqualified if he or she joins a political party within six months of taking his or her seat.
+3. The Presiding Officer's decision on a question of disqualification is subject to judicial review.
+
+How many of the above statements are correct?",Only one,Only two,All three,None,B,"Statement 1 is correct: the anti-defection provisions were added by the 52nd Amendment, 1985. Statement 2 is incorrect: under paragraph 2(3), a nominated member is disqualified only for joining a party after six months from taking the seat; joining within six months is allowed. Statement 3 is correct: in Kihoto Hollohan v. Zachillhu (1992), the Supreme Court held that the Presiding Officer acts as a tribunal and the decision is open to judicial review. Two statements are correct.
+Source: Constitution of India, Tenth Schedule; Kihoto Hollohan v. Zachillhu, 1992 Supp (2) SCC 651."
+p27-pilot-005,polity,local-governance,MEDIUM,"Consider the following statements about Part IX of the Constitution (Panchayats):
+1. Not less than one-third of the seats to be filled by direct election in every panchayat must be reserved for women.
+2. Elections to panchayats are conducted by the State Election Commission, whose State Election Commissioner is appointed by the Governor.
+3. Part IX applies to the Scheduled Areas of the Fifth Schedule automatically, without any law of Parliament.
+
+How many of the above statements are correct?",Only one,Only two,All three,None,B,"Statement 1 is correct: Article 243D(3) reserves not less than one-third of directly elected seats for women, including seats reserved for SC and ST women. Statement 2 is correct: Article 243K vests superintendence of panchayat elections in a State Election Commission, with the Commissioner appointed by the Governor. Statement 3 is incorrect: Article 243M(1) says Part IX does not apply to Scheduled Areas; Parliament extended it to Fifth Schedule areas, with modifications, through the Panchayats (Extension to the Scheduled Areas) Act, 1996 (PESA). Two statements are correct.
+Source: Constitution of India, Articles 243D, 243K and 243M; PESA, 1996."
+p27-pilot-006,history,ancient-india,MEDIUM,"Consider the following pairs:
+Buddhist Council — Venue
+1. First Council — Rajagriha
+2. Second Council — Pataliputra
+3. Third Council — Pataliputra
+4. Fourth Council — Kundalavana, Kashmir
+
+How many of the above pairs are correctly matched?",Only one,Only two,Only three,All four,C,"Pairs 1, 3 and 4 are correct. The First Council met at Rajagriha (Saptaparni cave) soon after the Buddha's death, under Ajatashatru. The Third Council met at Pataliputra under Ashoka, presided over by Moggaliputta Tissa. The Fourth Council met at Kundalavana in Kashmir under Kanishka, presided over by Vasumitra. Pair 2 is incorrect: the Second Council met at Vaishali, about a century after the Buddha's death, under Kalashoka.
+Source: NCERT, Themes in Indian History Part I (Class XII); Buddhist tradition as summarised in standard histories of ancient India."
+p27-pilot-007,history,modern-india,EASY,"Consider the following statements:
+Statement-I: Under the Permanent Settlement, the land revenue demand on zamindars was fixed in perpetuity.
+Statement-II: The Permanent Settlement was introduced in Bengal in 1793 by Lord Wellesley.
+
+Which one of the following is correct in respect of the above statements?",Both Statement-I and Statement-II are correct and Statement-II explains Statement-I,"Both Statement-I and Statement-II are correct, but Statement-II does not explain Statement-I","Statement-I is correct, but Statement-II is incorrect","Statement-I is incorrect, but Statement-II is correct",C,"Statement-I is correct: the Permanent Settlement fixed the revenue to be paid by zamindars for ever, to secure a regular revenue for the Company and to encourage zamindars to invest in improving land. Statement-II is incorrect: the Settlement was introduced in Bengal (with Bihar and Orissa) in 1793 under Governor-General Lord Cornwallis. Lord Wellesley became Governor-General only in 1798.
+Source: NCERT, Themes in Indian History Part III (Class XII), 'Colonialism and the Countryside'."
+p27-pilot-008,history,modern-india,MEDIUM,"Consider the following statements about the Government of India Act, 1935:
+1. It provided for an All-India Federation of British Indian provinces and princely states, which never came into being.
+2. It replaced provincial dyarchy with provincial autonomy.
+3. Dyarchy at the Centre, provided for by the Act, came into operation in 1937.
+
+How many of the above statements are correct?",Only one,Only two,All three,None,B,"Statements 1 and 2 are correct. The federation depended on princely states acceding, which did not happen, so it never came into being. Provincial autonomy replaced dyarchy in the provinces, and elections under the Act were held in 1937. Statement 3 is incorrect: dyarchy at the Centre was part of the federal scheme and was never put into operation; the Centre continued to work under the 1919 framework.
+Source: NCERT, Themes in Indian History Part III (Class XII); Government of India Act, 1935."
+p27-pilot-009,history,art-culture,MEDIUM,"Consider the following pairs:
+Temple — Architectural style
+1. Kandariya Mahadeva temple, Khajuraho — Nagara
+2. Brihadeeswara temple, Thanjavur — Dravida
+3. Virupaksha temple, Pattadakal — Dravida
+4. Lingaraja temple, Bhubaneswar — Nagara (Kalinga school)
+
+How many of the above pairs are correctly matched?",Only one,Only two,Only three,All four,D,"All four pairs are correct. The Kandariya Mahadeva temple (Chandela) is a classic Nagara temple with a cluster of rising shikharas. The Brihadeeswara temple (Rajaraja I, Chola) and the Virupaksha temple at Pattadakal (Chalukya, 8th century) are Dravida temples with vimanas. The Lingaraja temple (11th century) belongs to the Kalinga school, the Odishan variant of the Nagara style, whose curvilinear tower is called a rekha deul.
+Source: NCERT, An Introduction to Indian Art Part I (Class XI), 'Temple Architecture and Sculpture'."
+p27-pilot-010,history,medieval-india,MEDIUM,"Consider the following statements:
+Statement-I: Saints of the Suhrawardi order refused grants and patronage from the Delhi Sultans.
+Statement-II: Chishti saints, such as Shaikh Nizamuddin Auliya, generally kept their distance from the royal court.
+
+Which one of the following is correct in respect of the above statements?",Both Statement-I and Statement-II are correct and Statement-II explains Statement-I,"Both Statement-I and Statement-II are correct, but Statement-II does not explain Statement-I","Statement-I is correct, but Statement-II is incorrect","Statement-I is incorrect, but Statement-II is correct",D,"Statement-I is incorrect: unlike the Chishtis, the Suhrawardis (prominent in Multan and Sindh) accepted state patronage, grants and even official posts. Statement-II is correct: Chishti saints generally avoided the court and refused state service. Nizamuddin Auliya of Delhi, for example, is remembered for keeping away from successive Sultans while drawing disciples from every class.
+Source: NCERT, Themes in Indian History Part II (Class XII), 'Bhakti–Sufi Traditions'."
+p27-pilot-011,geography,indian-geography,EASY,"Consider the following rivers:
+1. Mahi
+2. Sabarmati
+3. Narmada
+4. Tapi
+
+How many of the above rivers drain into the Arabian Sea?",Only one,Only two,Only three,All four,D,"All four are west-flowing rivers that drain into the Arabian Sea. The Sabarmati and the Mahi enter the Gulf of Khambhat. The Narmada (rising at Amarkantak) and the Tapi (rising near Multai in the Satpura region) flow west through rift valleys into the Arabian Sea; the Narmada estuary is near Bharuch and the Tapi meets the sea near Surat. Most large peninsular rivers, such as the Godavari, Krishna and Penner, flow east into the Bay of Bengal.
+Source: NCERT, India: Physical Environment (Class XI), 'Drainage System'."
+p27-pilot-012,geography,indian-geography,MEDIUM,"Consider the following statements:
+Statement-I: Coastal Tamil Nadu receives a large share of its annual rainfall between October and December.
+Statement-II: The north-east monsoon winds pick up moisture while crossing the Bay of Bengal before reaching the Coromandel coast.
+
+Which one of the following is correct in respect of the above statements?",Both Statement-I and Statement-II are correct and Statement-II explains Statement-I,"Both Statement-I and Statement-II are correct, but Statement-II does not explain Statement-I","Statement-I is correct, but Statement-II is incorrect","Statement-I is incorrect, but Statement-II is correct",A,"Both statements are correct, and Statement-II explains Statement-I. The south-west monsoon gives little rain to the Tamil Nadu coast, which lies in the rain shadow of the Western Ghats and runs parallel to the Bay of Bengal branch. During the retreating monsoon season, north-easterly winds gather moisture over the Bay of Bengal and bring heavy rain to the Coromandel coast, so places such as Chennai get much of their rain in October–December.
+Source: NCERT, India: Physical Environment (Class XI), 'Climate'."
+p27-pilot-013,geography,world-geography,EASY,"Consider the following pairs:
+Strait — Water bodies it connects
+1. Strait of Hormuz — Persian Gulf and Gulf of Oman
+2. Bab-el-Mandeb — Red Sea and Gulf of Aden
+3. Strait of Malacca — Andaman Sea and South China Sea
+4. Strait of Gibraltar — Mediterranean Sea and Black Sea
+
+How many of the above pairs are correctly matched?",Only one,Only two,Only three,All four,C,"Pairs 1, 2 and 3 are correct. Pair 4 is incorrect: the Strait of Gibraltar connects the Mediterranean Sea with the Atlantic Ocean. The Black Sea is linked to the Mediterranean through the Bosporus, the Sea of Marmara and the Dardanelles.
+Source: Standard atlas (e.g. Oxford School Atlas)."
+p27-pilot-014,geography,indian-geography,EASY,"Consider the following statements about soils of India:
+1. Black soils are generally rich in lime, iron, magnesia and potash but poor in phosphorus, nitrogen and organic matter.
+2. Laterite soils develop under high temperature and heavy rainfall, which cause intense leaching.
+3. Khadar alluvium is older than bhangar alluvium.
+
+How many of the above statements are correct?",Only one,Only two,All three,None,B,"Statements 1 and 2 are correct, as described by NCERT. Statement 3 is incorrect: khadar is the newer alluvium, renewed by floods every year in the flood plains. Bhangar is the older alluvium on higher ground, often containing kankar.
+Source: NCERT, India: Physical Environment (Class XI), 'Soils'; Contemporary India II (Class X), 'Resources and Development'."
+p27-pilot-015,environment,conservation-laws,MEDIUM,"Consider the following statements about protected areas under the Wild Life (Protection) Act, 1972:
+1. A State Government may declare private or community land as a community reserve.
+2. Grazing of livestock is not permitted in a National Park.
+3. Tiger reserves are notified by the National Tiger Conservation Authority.
+
+How many of the above statements are correct?",Only one,Only two,All three,None,B,"Statement 1 is correct: section 36C allows a State Government to declare private or community land, not within a national park, sanctuary or conservation reserve, as a community reserve where the community or individuals volunteer. Statement 2 is correct: section 35(7) prohibits grazing of livestock in a National Park. Statement 3 is incorrect: under section 38V, the State Government notifies a tiger reserve on the recommendation of the NTCA. Two statements are correct.
+Source: Wild Life (Protection) Act, 1972, sections 35, 36C and 38V."
+p27-pilot-016,environment,ecology-biodiversity,EASY,"Consider the following statements about the Ramsar Convention:
+1. It was signed in 1971 at Ramsar, a town on the Caspian coast of Iran.
+2. The Montreux Record lists Ramsar sites whose ecological character has changed, is changing or is likely to change.
+3. Chilika Lake and Keoladeo National Park were India's first Ramsar sites.
+
+How many of the above statements are correct?",Only one,Only two,All three,None,C,"All three statements are correct. The Convention on Wetlands was adopted at Ramsar, Iran, on 2 February 1971 (now World Wetlands Day). The Montreux Record is the register of sites needing priority conservation attention; Keoladeo and Loktak Lake are on it. India designated Chilika Lake (Odisha) and Keoladeo National Park (Rajasthan) as its first sites in October 1981, and the Convention entered into force for India on 1 February 1982.
+Source: Ramsar Convention Secretariat (ramsar.org); Ministry of Environment, Forest and Climate Change."
+p27-pilot-017,environment,climate-change,MEDIUM,"Consider the following pairs:
+International agreement — Subject
+1. Kigali Amendment — Phasing down hydrofluorocarbons
+2. Basel Convention — Transboundary movement of hazardous wastes
+3. Rotterdam Convention — Elimination of persistent organic pollutants
+4. Minamata Convention — Mercury
+
+How many of the above pairs are correctly matched?",Only one,Only two,Only three,All four,C,"Pairs 1, 2 and 4 are correct. The Kigali Amendment (2016) to the Montreal Protocol phases down HFCs. The Basel Convention (1989) controls transboundary movements of hazardous wastes. The Minamata Convention (2013) addresses mercury. Pair 3 is incorrect: the Rotterdam Convention sets the Prior Informed Consent procedure for trade in certain hazardous chemicals and pesticides; persistent organic pollutants are the subject of the Stockholm Convention (2001).
+Source: UNEP convention secretariats."
+p27-pilot-018,environment,ecology-biodiversity,EASY,"Consider the following statements:
+Statement-I: Many mangrove species have pneumatophores (breathing roots) that grow upward out of the soil.
+Statement-II: Mangrove soils are waterlogged and poor in oxygen.
+
+Which one of the following is correct in respect of the above statements?",Both Statement-I and Statement-II are correct and Statement-II explains Statement-I,"Both Statement-I and Statement-II are correct, but Statement-II does not explain Statement-I","Statement-I is correct, but Statement-II is incorrect","Statement-I is incorrect, but Statement-II is correct",A,"Both statements are correct, and Statement-II explains Statement-I. Mangrove soils are saline, waterlogged and anaerobic, so roots cannot get enough oxygen underground. Pneumatophores rise above the mud and take in air through pores called lenticels, as in Avicennia and Sonneratia.
+Source: NCERT, Biology (Class XI), 'Morphology of Flowering Plants'."
+p27-pilot-019,economy,macroeconomics-banking,MEDIUM,"Consider the following statements about the Monetary Policy Committee (MPC):
+1. It is constituted under the Reserve Bank of India Act, 1934.
+2. It has six members, three of whom, including the Governor, are from the Reserve Bank.
+3. The inflation target is set by the Reserve Bank in consultation with the Central Government.
+
+How many of the above statements are correct?",Only one,Only two,All three,None,B,"Statements 1 and 2 are correct: the MPC is constituted under section 45ZB of the RBI Act, 1934, inserted in 2016. It has six members: the Governor (chair), a Deputy Governor, one RBI officer nominated by the Board, and three members appointed by the Central Government. Statement 3 is incorrect: under section 45ZA, the Central Government sets the inflation target in consultation with the RBI, once every five years (currently 4% CPI inflation, with a band of 2% to 6%).
+Source: Reserve Bank of India Act, 1934, sections 45ZA and 45ZB."
+p27-pilot-020,economy,macroeconomics-banking,MEDIUM,"Consider the following statements:
+Statement-I: An increase in the Cash Reserve Ratio (CRR) tends to reduce the money multiplier.
+Statement-II: The CRR requires banks to keep a specified share of their net demand and time liabilities as cash balances with the Reserve Bank.
+
+Which one of the following is correct in respect of the above statements?",Both Statement-I and Statement-II are correct and Statement-II explains Statement-I,"Both Statement-I and Statement-II are correct, but Statement-II does not explain Statement-I","Statement-I is correct, but Statement-II is incorrect","Statement-I is incorrect, but Statement-II is correct",A,"Both statements are correct, and Statement-II explains Statement-I. Under the CRR, banks hold part of their deposits (NDTL) with the RBI and cannot lend it. A higher CRR leaves less of each deposit to be lent and re-deposited, so less credit is created and the money multiplier falls.
+Source: NCERT, Introductory Macroeconomics (Class XII), 'Money and Banking'; RBI."
+p27-pilot-021,economy,fiscal-policy-budget,EASY,"Consider the following statements about deficits in the Union Budget:
+1. Fiscal deficit is total expenditure minus total receipts excluding borrowings.
+2. Primary deficit is revenue deficit minus interest payments.
+3. Revenue deficit includes the capital expenditure of the government.
+
+How many of the above statements are correct?",Only one,Only two,All three,None,A,"Only statement 1 is correct: the fiscal deficit equals total expenditure minus revenue receipts and non-debt capital receipts, which is the government's borrowing requirement. Statement 2 is incorrect: primary deficit is fiscal deficit minus interest payments, which shows current borrowing net of past debt. Statement 3 is incorrect: revenue deficit is revenue expenditure minus revenue receipts, and does not include capital expenditure.
+Source: NCERT, Introductory Macroeconomics (Class XII), 'Government Budget and the Economy'."
+p27-pilot-022,economy,external-sector,EASY,"Consider the following statements about the balance of payments:
+1. Remittances received from Indians working abroad are recorded in the capital account.
+2. Foreign direct investment inflows are recorded in the current account.
+3. Special Drawing Rights are created and allocated by the World Bank.
+
+How many of the above statements are correct?",Only one,Only two,All three,None,D,"None of the statements is correct. Statement 1 is incorrect: private transfers such as remittances are 'invisibles' recorded in the current account. Statement 2 is incorrect: FDI and portfolio investment are recorded in the capital (financial) account, because they create claims on assets rather than paying for goods and services. Statement 3 is incorrect: Special Drawing Rights are international reserve assets created and allocated to member countries by the International Monetary Fund.
+Source: NCERT, Introductory Macroeconomics (Class XII), 'Open Economy Macroeconomics'; IMF."
+p27-pilot-023,science-tech,biology-health,EASY,"Consider the following statements:
+Statement-I: Vitamin C needs to be consumed only occasionally, because the body stores large reserves of it in fatty tissue.
+Statement-II: Fat-soluble vitamins can be stored in the liver and fatty tissues of the body.
+
+Which one of the following is correct in respect of the above statements?",Both Statement-I and Statement-II are correct and Statement-II explains Statement-I,"Both Statement-I and Statement-II are correct, but Statement-II does not explain Statement-I","Statement-I is correct, but Statement-II is incorrect","Statement-I is incorrect, but Statement-II is correct",D,"Statement-I is incorrect: vitamin C is water-soluble. The body does not store large reserves of it, and excess is excreted in urine, so a regular dietary intake is needed. Statement-II is correct: the fat-soluble vitamins (A, D, E and K) are absorbed with dietary fat and stored in the liver and adipose tissue, which is also why they can accumulate to toxic levels if over-consumed.
+Source: NCERT, Biology (Class XI), 'Biomolecules'; ICMR–NIN dietary guidelines."
+p27-pilot-024,science-tech,space-defence,MEDIUM,"Consider the following statements:
+Statement-I: ISRO's solar observatory Aditya-L1 operates from a halo orbit about the Sun–Earth L1 point.
+Statement-II: A spacecraft around L1 can observe the Sun continuously, without being eclipsed by the Earth or the Moon.
+
+Which one of the following is correct in respect of the above statements?",Both Statement-I and Statement-II are correct and Statement-II explains Statement-I,"Both Statement-I and Statement-II are correct, but Statement-II does not explain Statement-I","Statement-I is correct, but Statement-II is incorrect","Statement-I is incorrect, but Statement-II is correct",A,"Both statements are correct, and Statement-II explains Statement-I. ISRO placed Aditya-L1, India's first solar observatory mission (launched 2 September 2023), in a halo orbit around L1, about 1.5 million km from Earth, on 6 January 2024. ISRO chose L1 because a satellite there can view the Sun continuously, without occultation or eclipses.
+Source: ISRO, Aditya-L1 mission page (isro.gov.in)."
+p27-pilot-025,science-tech,biology-health,MEDIUM,"Consider the following statements:
+1. In CRISPR-Cas9 gene editing, the Cas9 enzyme cuts DNA at a site chosen by a guide RNA.
+2. mRNA vaccines work by getting the body's cells to make a protein that triggers an immune response.
+3. Bt cotton carries a gene taken from the bacterium Bacillus thuringiensis.
+
+How many of the above statements are correct?",Only one,Only two,All three,None,C,"All three statements are correct. In CRISPR-Cas9, a guide RNA matches the target DNA sequence and directs the Cas9 nuclease to cut it there. mRNA vaccines deliver instructions for an antigen, such as the coronavirus spike protein; the mRNA does not enter the nucleus or change the cell's DNA. Bt cotton expresses Cry proteins from Bacillus thuringiensis genes, which are toxic to bollworms.
+Source: NCERT, Biology (Class XII), 'Biotechnology and its Applications'; WHO."
