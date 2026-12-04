@@ -17,7 +17,7 @@ Ordered by priority, then by ID. Every work item file in this folder must appear
 | [WI-004](WI-004-legal-review-of-policies.md) | Legal review of terms, privacy, refund and integrity policies | Chore | P1 | Proposed | ADR-0010 |
 | [WI-005](WI-005-replace-sample-question-content.md) | Replace or review the sample question bank before launch | Chore | P1 | Proposed | — |
 | [WI-018](WI-018-mistake-notebook.md) | Let students retry the questions they got wrong, skipped or bookmarked | Feature | P1 | In review | SPEC-007, ADR-0005, ADR-0015 |
-| [WI-025](WI-025-original-prelims-question-bank.md) | Build an original Prelims 2027 question bank, starting with a reviewed pilot batch | Chore | P1 | In progress | SPEC-005 |
+| [WI-025](WI-025-original-prelims-question-bank.md) | Build an original Prelims 2027 test series (GS Paper I mocks first) | Chore | P1 | In progress | SPEC-005 |
 | [WI-023](WI-023-custom-practice-quizzes.md) | Let students build practice quizzes by subject, topic and difficulty | Feature | P1 | Proposed | SPEC-008, ADR-0005 |
 | [WI-006](WI-006-load-test-exam-start-and-autosave.md) | Load-test a full-length mock start and autosave burst | Spike | P2 | Proposed | SPEC-001, ADR-0011 |
 | [WI-019](WI-019-mains-coming-soon-card.md) | Show a "coming soon" card for Mains | Feature | P2 | In review | — |

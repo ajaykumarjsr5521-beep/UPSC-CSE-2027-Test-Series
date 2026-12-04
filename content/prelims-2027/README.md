@@ -6,9 +6,12 @@ Original UPSC CSE Prelims questions for the test series. Every file here is **dr
 
 | File | What it is |
 | --- | --- |
-| `gs1-pilot-batch-01.csv` | 25 static GS Paper I questions in the admin import format. This is the pilot batch for maintainer review of style and difficulty. |
-| `originality_check.py` | Reports 8-word sequences shared between a batch CSV and a folder of extracted knowledge-base text, ignoring standard UPSC format wording. Run `python originality_check.py <batch.csv> <text-folder>`. |
-| `gs1-pilot-batch-01.py` | Source of the CSV. Edit questions here, then run `python gs1-pilot-batch-01.py gs1-pilot-batch-01.csv`. The script prints the answer-key and subject distribution. |
+| `gs1-mock-01.csv` | **GS Paper I, Full-length Mock 1**: 100 questions in paper order (`p27-m01-q001` to `q100`), in the admin import format. |
+| `gs1-mock-01.md` | Reviewer sheet for Mock 1: coverage, answer key, and a one-line summary of every question. |
+| `build_mock01.py` | Builds `gs1-mock-01.csv` from the four batches. It shuffles within subject blocks with a fixed seed and stops any answer letter repeating more than three times in a row. Run `python build_mock01.py`. |
+| `gs1_mock01_batch01.py` … `batch04.py` | Source of the questions, with explanations and sources. Batch 1 is the reviewed pilot (static). Batch 2 is static, drawn from themes in Mains papers. Batch 3 is current affairs (June 2025 – November 2026). Batch 4 fills the blueprint. Edit questions here, then rebuild. |
+| `qbank.py` | Shared helpers: the standard UPSC option sets and the CSV writer, which checks that every explanation has a `Source:` line. |
+| `originality_check.py` | Reports 8-word sequences shared between a CSV and a folder of extracted knowledge-base text, ignoring standard UPSC format wording. Run `python originality_check.py <batch.csv> <text-folder>`. |
 
 ## Importing
 
@@ -47,6 +50,20 @@ Format mix (target):
 | Scenario or application | up to 5% |
 
 Answer-key balance: each of A–D should be the correct answer for 20–30% of questions in a paper, with no long runs of the same letter.
+
+## Series plan (Prelims 2027)
+
+The catalogue already has sectional, half-length, full-length and CSAT series. The proposed content plan below can change:
+
+| Phase | Window | Tests |
+| --- | --- | --- |
+| 1 | Dec 2026 – Feb 2027 | GS full-length Mocks 1–4 (static-heavy) and subject sectionals |
+| 2 | Mar – Apr 2027 | GS full-length Mocks 5–10, with current affairs refreshed each month up to the test date |
+| 3 | May 2027 | Final GS Mocks 11–12, plus CSAT full-length mocks |
+
+Each mock is built in batches of 25 that pass the importer dry run and the originality check, with a reviewer sheet like `gs1-mock-01.md`. Later mocks should carry more Hard questions: Mock 1 is tagged mostly Medium, while the 2026 paper was described as moderate to difficult.
+
+Using Mains material: past Mains themes (for example Pahari painting, schools of philosophy, Lokpal, the Forest Rights Act, OTEC, the Sendai Framework) are turned into factual Prelims angles, because Mains topics often reappear in later Prelims papers.
 
 ## Reviewer checklist (per question)
 

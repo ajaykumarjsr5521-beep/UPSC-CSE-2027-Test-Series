@@ -1,4 +1,4 @@
-# WI-025: Build an original Prelims 2027 question bank, starting with a reviewed pilot batch
+# WI-025: Build an original Prelims 2027 test series (GS Paper I mocks first)
 
 - Status: In progress
 - Type: Chore
@@ -14,7 +14,7 @@ The seeded questions are samples (WI-005). A premium test series needs a large b
 
 ## Scope
 
-**In:** sourcing rules, a GS Paper I blueprint and a reviewer checklist (`content/prelims-2027/README.md`). A 25-question static pilot batch for the maintainer to review for style, difficulty and accuracy. Then batches towards full-length GS Paper I mocks, including current affairs verified against primary sources.
+**In:** sourcing rules, a GS Paper I blueprint, a series plan and a reviewer checklist (`content/prelims-2027/README.md`). Full-length GS Paper I mocks built in batches of 25, including current affairs verified against primary sources and Prelims angles drawn from past Mains themes.
 
 **Out (non-goals):** CSAT and Hindi versions (later work items); publishing to a paid test without expert review (WI-005); notes (WI-024 is the placeholder).
 
@@ -23,7 +23,10 @@ The seeded questions are samples (WI-005). A premium test series needs a large b
 - [x] Pilot batch passes the app's CSV importer dry run (25 of 25 valid, nothing written).
 - [x] Pilot answer key balanced: A 6, B 7, C 7, D 5.
 - [x] Pilot batch passes the originality check against the knowledge-base text. On 2026-12-04, all 450 extracted files were checked, ignoring standard UPSC option wording. The only shared 8-word sequences are constitutional or statutory text (Articles 110 and 280, the RBI Act, the Wild Life Act, the PESA title) and `Source:` citations. Three phrases that matched coaching wording were reworded.
-- [ ] The maintainer approves the pilot's style and difficulty before batches are scaled up.
+- [x] The maintainer approved the pilot's style on 2026-12-04 and asked for the test series, using Mains material and the zipped tests as well.
+- [x] GS Paper I Mock 1 complete: 100 questions (`content/prelims-2027/gs1-mock-01.csv`). Importer dry run 100 of 100 valid. Answer key A 26, B 25, C 27, D 22, longest run 3. Every batch passed the originality check against 474 knowledge-base texts (the 450 PDFs plus the 24 PDFs in the zip). Current-affairs facts were checked against official sources on 2026-12-04.
+- [ ] Subject-expert review of Mock 1 (reviewer sheet `gs1-mock-01.md`) before it is published in a paid series.
+- [ ] Mocks 2–12 and CSAT mocks (series plan in the README).
 
 ## Notes / risks / links
 
@@ -31,3 +34,4 @@ The seeded questions are samples (WI-005). A premium test series needs a large b
 - **Copyright:** much of the knowledge base is coaching institutes' test material. It is used only to map coverage; questions are written from primary sources (README, "Sourcing rules").
 - **Pattern evidence:** analyses of the 2026 paper (Drishti IAS, LotusArise, EKAM IAS) agree it was statement-heavy and more current-affairs-linked, with History & Culture largest at about 20 questions. Their subject counts differ by how they classify questions.
 - **Knowledge base:** 451 files, of which 450 PDFs were extracted to text. About 15 are scanned images with no text layer, mostly Mains GS4 papers and topper copies, which are irrelevant to Prelims. The zipped Vision GS Tests 1–23 were not opened; the same tests appear as separate PDFs.
+- **Assembling tests:** the admin test page adds questions 25 per page, in no fixed order. A follow-up could let an admin attach an ordered list of `externalKey`s to a test in one step, so a mock keeps its paper order.

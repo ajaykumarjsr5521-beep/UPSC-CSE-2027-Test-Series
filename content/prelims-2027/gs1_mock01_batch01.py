@@ -1,3 +1,4 @@
+"""GS Paper I, Mock 1, batch 1 (the reviewed pilot): 25 static questions. Run directly to write a CSV, or import Q."""
 import csv, collections, sys
 HOW3 = ["Only one", "Only two", "All three", "None"]
 HOW4 = ["Only one", "Only two", "Only three", "All four"]
@@ -178,10 +179,10 @@ add("science-tech","biology-health","MEDIUM",
   "All three statements are correct. In CRISPR-Cas9, a guide RNA matches the target DNA sequence and directs the Cas9 nuclease to cut it there. mRNA vaccines deliver instructions for an antigen, such as the coronavirus spike protein; the mRNA does not enter the nucleus or change the cell's DNA. Bt cotton expresses Cry proteins from Bacillus thuringiensis genes, which are toxic to bollworms.\nSource: NCERT, Biology (Class XII), 'Biotechnology and its Applications'; WHO.")
 
 if __name__ == "__main__":
-    out = sys.argv[1]
+    out = sys.argv[1] if len(sys.argv) > 1 else "gs1_mock01_batch01.csv"
     with open(out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["externalKey","subject","topic","difficulty","stem","choiceA","choiceB","choiceC","choiceD","correct","explanation"])
         for i, q in enumerate(Q, 1):
-            w.writerow([f"p27-pilot-{i:03d}", q["subject"], q["topic"], q["difficulty"], q["stem"], *q["choices"], q["correct"], q["explanation"]])
+            w.writerow([f"p27-m01-b01-{i:03d}", q["subject"], q["topic"], q["difficulty"], q["stem"], *q["choices"], q["correct"], q["explanation"]])
     print(len(Q), "questions;", "answers:", dict(collections.Counter(q["correct"] for q in Q)), "subjects:", dict(collections.Counter(q["subject"] for q in Q)))
