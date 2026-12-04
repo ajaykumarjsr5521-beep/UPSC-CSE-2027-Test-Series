@@ -28,6 +28,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
                 <Link className="btn-ghost" href="/study-plan">
                   Study plan
                 </Link>
+                <Link className="btn-ghost" href="/notebook">
+                  Notebook
+                </Link>
                 <Link className="btn-ghost" href="/analytics">
                   Analysis
                 </Link>

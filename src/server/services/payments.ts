@@ -2,6 +2,7 @@ import { z } from "@/lib/zod";
 import type { Order, PaymentStatus } from "@/generated/prisma/client";
 import { prisma, type Tx } from "../db";
 import { AppError, logUnexpected, notFound, parseOrThrow } from "../errors";
+import { logEvent } from "../log";
 import type { SessionUser } from "../auth/session";
 import { getPaymentProvider } from "../payments";
 import type { ProviderPayment, WebhookEventParsed } from "../payments/provider";
@@ -350,7 +351,10 @@ export async function handleWebhook(providerName: string, rawBody: string, heade
   } catch {
     event = null;
   }
-  if (!event) throw new AppError("UNAUTHENTICATED", "Invalid webhook signature.");
+  if (!event) {
+    logEvent("warn", "payments.webhook_rejected", { provider: provider.name });
+    throw new AppError("UNAUTHENTICATED", "Invalid webhook signature.");
+  }
 
   const existing = await prisma.webhookEvent.findUnique({
     where: { provider_eventId: { provider: provider.name, eventId: event.eventId } },

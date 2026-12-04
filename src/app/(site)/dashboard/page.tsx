@@ -372,6 +372,11 @@ export default async function DashboardPage({
                 </Link>
               </li>
               <li>
+                <Link className="link" href="/notebook">
+                  Mistake notebook
+                </Link>
+              </li>
+              <li>
                 <Link className="link" href="/my-tests">
                   Attempt history
                 </Link>

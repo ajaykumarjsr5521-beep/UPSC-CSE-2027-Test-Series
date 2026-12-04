@@ -4,6 +4,8 @@ This release is **Prelims-only**. The core was designed so the following can be 
 
 ## Future Mains release
 
+On hold until Prelims 2027 work is done (WI-020). The app shows only a "coming soon" card (`src/components/MainsComingSoonCard.tsx`).
+
 - `ExamStage` enum already has `MAINS` (unused). `Subject.stage` and `TestSeries.stage` default to `PRELIMS`; the catalogue filters on `stage: "PRELIMS"`.
 - `QuestionType` currently has `MCQ_SINGLE`. Add `DESCRIPTIVE` with a new answer table (e.g. `DescriptiveAnswer { attemptId, questionId, text | fileKey, evaluatorId, marks }`) and an evaluation workflow. Snapshots carry `schema: 1`; introduce `schema: 2` with typed questions and keep the v1 reader for historical attempts.
 - Scoring is a pure function (`src/server/tests/scoring.ts`); add a strategy per question type.

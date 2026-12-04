@@ -15,6 +15,7 @@
 | Rankable attempt | A student's first TIMED attempt on a test. Only these appear on leaderboards. |
 | X100 | Integer hundredths, used for marks (e.g. `scoreX100 = 13234` means 132.34). |
 | Paise | Integer minor unit of INR, used for money (`amountPaise = 49900` means ₹499.00). |
+| Mistake notebook | A student's wrong, skipped and bookmarked questions (`StudentQuestion`, SPEC-007). **Active** = to revise; **Mastered** = last retry was correct. |
 | Outbox | `EmailOutbox` table: emails queued transactionally and sent by the `outbox` job (ADR-0008). |
 | Reconcile | `reconcile-payments` job: resolves `CREATED`/`PENDING` orders with the provider. |
 | WI / SPEC / ADR | Work item / specification / architecture decision record (see `docs/process/WORKFLOW.md`). |

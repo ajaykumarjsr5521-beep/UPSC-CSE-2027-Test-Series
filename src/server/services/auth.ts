@@ -10,6 +10,7 @@ import { enqueueEmail, kickOutbox } from "../email/outbox";
 import { audit } from "../audit";
 import { env } from "../env";
 import { isValidTimeZone } from "@/lib/time";
+import { lockNotebook } from "./notebook-sync";
 
 export const passwordSchema = z
   .string()
@@ -260,6 +261,7 @@ export async function processAccountDeletion(actorId: string, userId: string) {
   if (user.role !== "STUDENT") throw new AppError("BAD_REQUEST", "Remove staff roles before deleting a staff account.");
   const originalEmail = user.email;
   await prisma.$transaction(async (tx) => {
+    await lockNotebook(tx, userId); // before the user row, in the same order as finalizeAttempt
     await tx.user.update({
       where: { id: userId },
       data: {
@@ -277,6 +279,7 @@ export async function processAccountDeletion(actorId: string, userId: string) {
     await tx.authToken.deleteMany({ where: { userId } });
     await tx.notification.deleteMany({ where: { userId } });
     await tx.scheduleSubscription.deleteMany({ where: { userId } });
+    await tx.studentQuestion.deleteMany({ where: { userId } });
     await tx.supportRequest.updateMany({
       where: { userId, category: "ACCOUNT_DELETION", status: { in: ["OPEN", "IN_PROGRESS"] } },
       data: { status: "RESOLVED" },

@@ -2,7 +2,7 @@
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
-// WI-011: one zod entry point, so the zod-3-compatible error map is always installed.
+// WI-011: one zod entry point, so the plain-language error map is always installed.
 const ZOD_IMPORT = { name: "zod", message: 'Import { z } from "@/lib/zod" so the shared error map applies.' };
 
 const config = [

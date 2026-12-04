@@ -7,6 +7,8 @@ import { Alert, Badge, BarList, PageHeader, Stat } from "@/components/ui";
 import { formatDateTime, formatDuration } from "@/lib/time";
 import { pct } from "@/lib/format";
 import { getTestLeaderboard } from "@/server/services/leaderboard";
+import { canUseNotebook, getBookmarks } from "@/server/services/notebook";
+import { BookmarkButton } from "@/components/student/BookmarkButton";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +32,14 @@ export default async function ResultPage({
   }
   const a = r.attempt;
   const lb = a.rankable && a.userId === user.id ? await getTestLeaderboard(r.test.id, user.id) : null;
+  // Staff can view a student's result, but only the student's own result offers bookmarks.
+  const bookmarks =
+    a.userId === user.id && canUseNotebook(user)
+      ? await getBookmarks(
+          user,
+          r.questions.map((q) => q.id),
+        )
+      : new Map<string, boolean>();
   const attempted = a.correct + a.incorrect;
   const questions = r.questions.filter((q) =>
     filter === "incorrect"
@@ -58,6 +68,9 @@ export default async function ResultPage({
             </Link>
             <Link className="btn-secondary" href={`/leaderboard/test/${r.test.id}`}>
               Leaderboard
+            </Link>
+            <Link className="btn-secondary" href="/notebook">
+              Mistake notebook
             </Link>
             <Link className="btn-primary" href="/analytics">
               Analysis board
@@ -193,6 +206,11 @@ export default async function ResultPage({
               <div className="mt-3 rounded-md bg-slate-50 p-3 text-sm text-slate-700">
                 <b>Explanation:</b> {q.explanation}
               </div>
+              {bookmarks.has(q.id) && (
+                <div className="mt-3">
+                  <BookmarkButton questionId={q.id} on={bookmarks.get(q.id)!} label={`question ${q.index + 1}`} />
+                </div>
+              )}
             </li>
           ))}
         </ol>

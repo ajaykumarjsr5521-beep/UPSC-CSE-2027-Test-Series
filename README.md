@@ -21,7 +21,7 @@ The workspace was empty, so a mainstream, well-supported stack was chosen:
 
 ## Quick start (local)
 
-Prerequisites: Node.js ≥ 20.18, Docker (for PostgreSQL + Mailpit).
+Prerequisites: Node.js ≥ 22.12, Docker (for PostgreSQL + Mailpit).
 
 ```bash
 cp .env.example .env            # then set SESSION_SECRET, CRON_SECRET, SANDBOX_PAYMENT_SECRET
@@ -54,13 +54,14 @@ Emails (verification, reset, receipts, reminders) are delivered to Mailpit at <h
 | `npm run db:migrate` · `db:deploy` · `db:seed` | Schema migrations (dev / deploy) and seed. Prisma 7 no longer auto-generates or auto-seeds after `migrate dev`/`reset`: run `npx prisma generate` / `npm run db:seed` yourself |
 | `npm run jobs:reminders` · `jobs:outbox` · `tsx scripts/run-job.ts <job>` | Run background jobs manually |
 
-Background jobs (`reminders`, `outbox`, `reconcile-payments`, `finalize-attempts`, `cleanup`) are exposed as `POST /api/cron/:job` with `Authorization: Bearer $CRON_SECRET` — see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Background jobs (`reminders`, `outbox`, `reconcile-payments`, `finalize-attempts`, `notebook-sync`, `cleanup`) are exposed as `POST /api/cron/:job` with `Authorization: Bearer $CRON_SECRET` — see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Feature map
 
 - **Catalogue** `/series`: cards show title, format, subjects/topics, number of tests, duration, difficulty, availability, price/free label, features and an action button; search + filters for subject, topic, format, difficulty, free/paid and availability.
 - **Exam** `/tests/:id` → `/attempts/:id`: instructions, integrity policy + explicit consent, timed or practice mode, countdown (server deadline), palette navigation, answer/clear/mark-for-review, autosave every 5 s, previous/next, in-page submit confirmation, copy/selection/print deterrents, **immediate termination + auto-submit when the page is hidden or focus leaves the window** (timed mode), all events logged.
 - **Results** `/results/:id`: score, accuracy, time, attempted/unanswered, correct/incorrect, explanations and answer key (released only after submission), subject/topic breakdown, rank.
+- **Mistake notebook** `/notebook`: wrong, skipped and bookmarked questions from submitted tests, retried one at a time with server-checked answers and mastered status.
 - **Study plan** `/study-plan`: syllabus timeline with study windows, test dates, recommended tests, topic status, progress, overdue and "next up"; configurable email + in-app reminders.
 - **Dashboard, analytics, leaderboards, streaks, orders/receipts, profile/privacy/account deletion, support, notifications.**
 - **Admin** `/admin`: users & roles, enrollments, series & pricing, tests (sections, questions, preview, review → publish/schedule/unpublish/archive, versions), question bank with revisions, CSV import (row-level error report) / export, orders & refunds, announcements, support queue, study schedules, leaderboard rules, settings (reminders, exam rules, exam patterns), reports, audit log.

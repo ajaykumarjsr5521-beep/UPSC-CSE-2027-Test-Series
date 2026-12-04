@@ -2,12 +2,14 @@ import { z } from "@/lib/zod";
 import type { AttemptEventType, AttemptMode, Prisma, SubmitReason } from "@/generated/prisma/client";
 import { prisma } from "../db";
 import { AppError, notFound, parseOrThrow } from "../errors";
+import { logEvent } from "../log";
 import type { SessionUser } from "../auth/session";
 import { can } from "../auth/permissions";
 import { checkTestAccess } from "./catalog";
 import { parseSnapshot, toPublicQuestions, type TestSnapshot } from "../tests/snapshot";
 import { scoreAttempt, x100ToDecimalString } from "../tests/scoring";
 import { recordActivity } from "./activity";
+import { syncAttempt } from "./notebook-sync";
 import { rateLimit } from "../rate-limit";
 
 /** Grace period for network latency on autosave/submit after the deadline. */
@@ -99,7 +101,7 @@ export async function finalizeAttempt(attemptId: string, reason: SubmitReason, e
     const now = new Date();
     const claim = await tx.attempt.updateMany({
       where: { id: attemptId, status: "IN_PROGRESS" },
-      data: { status: "SUBMITTED", submitReason: reason, submittedAt: now },
+      data: { status: "SUBMITTED", submitReason: reason, submittedAt: now, notebookSyncedAt: now },
     });
     if (claim.count === 0) return { alreadySubmitted: true };
 
@@ -157,6 +159,7 @@ export async function finalizeAttempt(attemptId: string, reason: SubmitReason, e
     const eventType: AttemptEventType =
       reason === "TAB_SWITCH" ? "TERMINATED" : reason === "TIME_UP" ? "TIME_UP" : "SUBMITTED";
     await tx.attemptEvent.create({ data: { attemptId, type: eventType, meta: eventMeta ?? { reason } } });
+    await syncAttempt(tx, { ...attempt, submittedAt: now }, snapshot, result.outcomes);
     await recordActivity(tx, attempt.userId, "test", now);
     return { alreadySubmitted: false };
   });
@@ -264,7 +267,8 @@ export async function recordAttemptEvent(user: SessionUser, attemptId: string, i
   const terminate =
     attempt.mode === "TIMED" && attempt.test.tabSwitchPolicy === "TERMINATE" && TERMINATING_EVENTS.includes(type);
   if (terminate) {
-    await finalizeAttempt(attemptId, "TAB_SWITCH", { trigger: type });
+    const { alreadySubmitted } = await finalizeAttempt(attemptId, "TAB_SWITCH", { trigger: type });
+    if (!alreadySubmitted) logEvent("info", "exam.terminated", { attemptId, testId: attempt.testId, trigger: type });
     return { status: "SUBMITTED" as const, terminated: true };
   }
   return { status: "IN_PROGRESS" as const, terminated: false };

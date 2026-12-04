@@ -1,6 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma, type Tx } from "../db";
 import { logUnexpected } from "../errors";
+import { logEvent } from "../log";
 import { renderEmail, type EmailTemplates, type TemplateName } from "./templates";
 import { getEmailTransport } from "./transport";
 
@@ -67,6 +68,8 @@ export async function processOutbox(limit = 50) {
         },
       });
       logUnexpected("email.outbox", err);
+      if (attempts >= MAX_ATTEMPTS)
+        logEvent("error", "email.outbox_failed", { outboxId: row.id, template: row.template, attempts });
     }
   }
   return { sent, failed, scanned: due.length };

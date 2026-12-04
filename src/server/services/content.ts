@@ -26,14 +26,15 @@ export const questionSchema = z
   .object({
     subjectId: z.string().min(1, "Choose a subject."),
     topicId: z.string().min(1, "Choose a topic."),
-    difficulty: z.enum(["EASY", "MEDIUM", "HARD"]),
+    // CSV import shows this message too, so it names the allowed values.
+    difficulty: z.enum(["EASY", "MEDIUM", "HARD"], "Use EASY, MEDIUM or HARD."),
     stem: z.string().trim().min(5, "Question text is too short.").max(5000),
     explanation: z.string().trim().min(5, "Add an explanation.").max(5000),
     choices: z
       .array(z.string().trim().min(1, "Choice text is required.").max(1000))
       .min(2, "At least two choices.")
       .max(6),
-    correctIndex: z.coerce.number().int().min(0),
+    correctIndex: z.coerce.number("Choose the correct answer.").int().min(0),
   })
   .refine((d) => d.correctIndex < d.choices.length, { message: "Choose the correct answer.", path: ["correctIndex"] });
 

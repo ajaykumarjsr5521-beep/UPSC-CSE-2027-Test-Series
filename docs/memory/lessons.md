@@ -23,12 +23,21 @@ Short, dated entries. Format: **area — lesson** (date). Then why it matters an
 
 - **deps — `fixAvailable` in npm audit can be wrong** (2026-12-02). It named prisma@7.10.1 as the fix for `effect`, but `@prisma/config` 7.10.1 still pins the vulnerable `effect@3.20.0`. Re-run `audit:gate` after every upgrade. An npm `overrides` entry (`@prisma/config` → `effect@3.22.6`) fixed it; remove it once Prisma ships a patched `effect`. The Dockerfile's CLI stage copies `overrides` from package.json.
 - **deps — `allowScripts` pins exact versions** (2026-12-02). A version bump of a package with install scripts (prisma, @prisma/engines, esbuild…) blocks its scripts until `package.json#allowScripts` is updated. Read the script before approving it.
+- **deps — upgrade the Vite family together** (2026-12-04). Vitest, `@vitest/mocker`, `@vitejs/plugin-react` and `vite-tsconfig-paths` each peer-depend on a Vite range. Bumping one at a time gives ERESOLVE against the old tree. Bump them all, keep `vite` as a direct dev dependency, and drop the stale lock entries for that family before `npm install`. Never use `--force` or `--legacy-peer-deps`.
 - **docker — install OpenSSL before the Prisma CLI** (2026-12-02). Prisma picks the schema-engine build by detecting libssl at install time. Without it you get the openssl-1.1.x engine, which can't run on bookworm. Check inside the image: `ls /opt/prisma-cli/node_modules/@prisma/engines`.
 
 ## Data and migrations
 
+- **prisma — a RESTRICT key on a table that another table cascades to blocks the cascade** (2026-12-03). `StudentQuestion → TestVersion` RESTRICT made `DELETE FROM "Test"` fail, because Test cascades to TestVersion. Check the parent's own cascades before choosing RESTRICT (WI-018).
+- **notebook — lock before writing `StudentQuestion`** (2026-12-03). Attempt finalising, retries and account deletion take `lockNotebook` so they can't deadlock. Single-row updates (bookmark, restore) don't need it.
+
 - **prisma — never edit an applied migration** (2026-12-02). Create a new one with `npm run db:migrate`, then run `npx prisma generate` (Prisma 7 no longer does it, and `migrate reset` no longer seeds). CI applies migrations to a fresh database and runs the seed, so a broken migration fails CI.
 - **seed — production seeding is different** (2026-12-02). With `NODE_ENV=production` the seed creates no demo users and requires `SEED_ADMIN_PASSWORD` (≥ 12 characters). Test seed changes in both modes.
+
+## Logging
+
+- **logs — Next.js prints uncaught errors before our scrubber sees them** (2026-12-03). `onRequestError` adds a scrubbed JSON line but doesn't replace Next's own output. Keep secrets out of `Error` messages at the source (ADR-0014).
+- **prisma — `errorFormat: "minimal"` does not hide query arguments** (2026-12-03). It is already the production default and only drops the code location; `PrismaClientValidationError` still prints the whole query. `src/server/log.ts` strips it, and Prisma's own `log` is off in production. Log through `logEvent`/`logUnexpected`, not `console`.
 
 ## Tooling and docs
 

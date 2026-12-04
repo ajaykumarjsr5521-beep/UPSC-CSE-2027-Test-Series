@@ -8,6 +8,8 @@ import {
   listSubjectsWithTopics,
   type CatalogFilters,
 } from "@/server/services/catalog";
+import { MainsComingSoonCard } from "@/components/MainsComingSoonCard";
+import { NotesComingSoonCard } from "@/components/NotesComingSoonCard";
 import { EmptyState, FilterIcon, ProgressBar } from "@/components/ui";
 import {
   Ico,
@@ -40,6 +42,45 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
+/** Sidebar list of what the platform offers. Keep it to features that exist. */
+const FEATURES: [string, string[]][] = [
+  [
+    "Tests",
+    [
+      "Full-length GS Paper I and CSAT mocks on the UPSC pattern",
+      "Half-length mocks and subject- and topic-wise tests",
+      "Timed exam mode or untimed practice mode",
+      "Question palette with mark for review",
+      "Answers autosave as you go",
+    ],
+  ],
+  [
+    "Results",
+    [
+      "Instant score with UPSC negative marking",
+      "Explanations for every question",
+      "Rank, percentile and leaderboards",
+    ],
+  ],
+  [
+    "Analysis",
+    [
+      "Score, accuracy and rank trends",
+      "Subject- and topic-wise accuracy",
+      "Time management per question",
+      "Strengths and recommended revision",
+    ],
+  ],
+  [
+    "Preparation",
+    [
+      "Mistake notebook: retry wrong, skipped and bookmarked questions",
+      "Syllabus study plans with recommended tests",
+      "Test reminders and daily streaks",
+    ],
+  ],
+];
+
 /** WI-027: course-style catalogue. Tabs and the open unit live in the URL (?tab=, ?unit=), so the page needs no client state. */
 export default async function CatalogPage({
   searchParams,
@@ -68,6 +109,7 @@ export default async function CatalogPage({
     listSubjectsWithTopics(),
     listExamPatterns(),
   ]);
+  const active = Object.values(filters).some(Boolean);
   const q = filters.q?.trim() ?? "";
 
   // Removable chips for each applied filter (the search box is shown separately).
@@ -466,6 +508,12 @@ export default async function CatalogPage({
                   )}
                 </>
               )}
+              {!active && (
+                <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+                  <MainsComingSoonCard />
+                  <NotesComingSoonCard />
+                </div>
+              )}
             </>
           )}
 
@@ -550,18 +598,24 @@ export default async function CatalogPage({
                 </Link>
               )}
             </div>
-            <ul className="mt-4 space-y-2 text-[13.5px] text-slate-600">
-              {[
-                "Rank and percentile after every mock",
-                "Explanations for every question",
-                "Mistakes saved to your notebook",
-              ].map((f) => (
-                <li key={f} className="flex gap-2">
-                  <Ico d={Icon.check} className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                  {f}
-                </li>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="text-[15px] font-semibold text-slate-900">Everything included</h2>
+            <div className="mt-3 space-y-4">
+              {FEATURES.map(([group, items]) => (
+                <div key={group}>
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">{group}</h3>
+                  <ul className="mt-1.5 space-y-1.5 text-[13.5px] text-slate-600">
+                    {items.map((f) => (
+                      <li key={f} className="flex gap-2">
+                        <Ico d={Icon.check} className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
+            </div>
           </div>
         </aside>
       </div>

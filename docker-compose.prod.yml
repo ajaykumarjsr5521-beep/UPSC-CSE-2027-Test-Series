@@ -30,7 +30,7 @@ services:
       sh -c 'while true; do
         for j in outbox finalize-attempts; do curl -fsS -X POST -H "Authorization: Bearer $$CRON_SECRET" http://app:3000/api/cron/$$j >/dev/null || true; done;
         if [ $$(( $$(date +%M) % 15 )) -eq 0 ]; then
-          for j in reminders reconcile-payments; do curl -fsS -X POST -H "Authorization: Bearer $$CRON_SECRET" http://app:3000/api/cron/$$j >/dev/null || true; done;
+          for j in reminders reconcile-payments notebook-sync; do curl -fsS -X POST -H "Authorization: Bearer $$CRON_SECRET" http://app:3000/api/cron/$$j >/dev/null || true; done;
         fi;
         if [ "$$(date +%H%M)" = "0300" ]; then curl -fsS -X POST -H "Authorization: Bearer $$CRON_SECRET" http://app:3000/api/cron/cleanup >/dev/null || true; fi;
         sleep 60; done'

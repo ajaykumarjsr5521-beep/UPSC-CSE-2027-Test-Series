@@ -7,17 +7,25 @@ Ordered by priority, then by ID. Every work item file in this folder must appear
 
 ## Open
 
+**Current focus (maintainer, 2026-12-03):** application development. Deployment work (choosing a host, connecting logs and alerts for WI-002, WI-003, WI-006) is deferred; priorities below still apply before go-live.
+
 | ID | Title | Type | Priority | Status | Specs / ADRs |
 | --- | --- | --- | --- | --- | --- |
 | [WI-001](WI-001-verify-razorpay-in-test-mode.md) | Verify the Razorpay adapter end to end in Razorpay test mode | Ops | P0 | Proposed | SPEC-003, ADR-0007 |
-| [WI-002](WI-002-error-tracking-logging-and-alerts.md) | Error tracking, structured logs and production alerts | Ops | P1 | Proposed | — |
+| [WI-002](WI-002-error-tracking-logging-and-alerts.md) | Error tracking, structured logs and production alerts | Ops | P1 | In progress | ADR-0014 |
 | [WI-003](WI-003-backup-and-restore-drill.md) | Backups, point-in-time recovery and a documented restore drill | Ops | P1 | Proposed | ADR-0003 |
 | [WI-004](WI-004-legal-review-of-policies.md) | Legal review of terms, privacy, refund and integrity policies | Chore | P1 | Proposed | ADR-0010 |
 | [WI-005](WI-005-replace-sample-question-content.md) | Replace or review the sample question bank before launch | Chore | P1 | Proposed | — |
+| [WI-018](WI-018-mistake-notebook.md) | Let students retry the questions they got wrong, skipped or bookmarked | Feature | P1 | In review | SPEC-007, ADR-0005, ADR-0015 |
+| [WI-025](WI-025-original-prelims-question-bank.md) | Build an original Prelims 2027 test series (GS Paper I mocks first) | Chore | P1 | In progress | SPEC-005 |
+| [WI-023](WI-023-custom-practice-quizzes.md) | Let students build practice quizzes by subject, topic and difficulty | Feature | P1 | Proposed | SPEC-008, ADR-0005 |
 | [WI-006](WI-006-load-test-exam-start-and-autosave.md) | Load-test a full-length mock start and autosave burst | Spike | P2 | Proposed | SPEC-001, ADR-0011 |
 | [WI-026](WI-026-arjuna-brand-name-and-logo.md) | Rename the product to Arjuna Test Series and add its logo | Chore | P2 | In review | — |
-| [WI-014](WI-014-friendlier-validation-messages.md) | Friendlier validation messages on forms | Feature | P3 | Proposed | SPEC-004 |
+| [WI-019](WI-019-mains-coming-soon-card.md) | Show a "coming soon" card for Mains | Feature | P2 | In review | — |
+| [WI-024](WI-024-notes-coming-soon-card.md) | Show a "coming soon" card for Prelims notes | Feature | P2 | In review | — |
+| [WI-014](WI-014-friendlier-validation-messages.md) | Friendlier validation messages on forms | Feature | P3 | In review | SPEC-004 |
 | [WI-015](WI-015-make-exam-client-react-compiler-safe.md) | Make the exam client React-Compiler-safe, behind component tests | Chore | P3 | Proposed | SPEC-001, ADR-0010 |
+| [WI-020](WI-020-mains-answer-writing.md) | Mains answer writing and evaluation (on hold: Prelims 2027 first) | Feature | P3 | Proposed | — |
 | [WI-008](WI-008-baseline-specs-for-remaining-areas.md) | Baseline specs for the areas not yet specified | Docs | P3 | In progress | ADR-0012 |
 
 ## Done
@@ -34,3 +42,5 @@ Ordered by priority, then by ID. Every work item file in this folder must appear
 | [WI-012](WI-012-upgrade-next-15-to-16.md) | Upgrade Next.js 15 → 16 (fixes bundled postcss advisories) | 2026-12-02 |
 | [WI-013](WI-013-upgrade-prisma-6-to-7.md) | Upgrade Prisma 6 → 7 (fixes deepmerge-ts and effect advisories) | 2026-12-02 |
 | [WI-016](WI-016-fast-reliable-test-db-reset.md) | Make the test database reset fast and reliable | 2026-12-02 |
+| [WI-017](WI-017-upgrade-vitest-to-fix-tinypool-advisories.md) | Upgrade Vitest to fix the tinypool and mocker advisories | 2026-12-04 |
+| [WI-021](WI-021-not-found-page-markup-and-favicon.md) | Fix the nested main element on "Page not found" and add a favicon | 2026-12-04 |
