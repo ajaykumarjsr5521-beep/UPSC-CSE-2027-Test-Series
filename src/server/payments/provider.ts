@@ -27,7 +27,7 @@ export type WebhookEventParsed =
   | { kind: "ignored"; eventId: string; type: string };
 
 export interface PaymentProvider {
-  readonly name: "sandbox" | "razorpay";
+  readonly name: "sandbox" | "razorpay" | "none";
   createOrder(args: {
     amountPaise: number;
     currency: string;

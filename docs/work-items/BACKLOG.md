@@ -11,6 +11,7 @@ Ordered by priority, then by ID. Every work item file in this folder must appear
 
 | ID | Title | Type | Priority | Status | Specs / ADRs |
 | --- | --- | --- | --- | --- | --- |
+| [WI-029](WI-029-free-tier-deploy-render-neon.md) | Go live on free hosting (Render + Neon) with payments switched off | Ops | P0 | In review | SPEC-003, ADR-0007, ADR-0008 |
 | [WI-001](WI-001-verify-razorpay-in-test-mode.md) | Verify the Razorpay adapter end to end in Razorpay test mode | Ops | P0 | Proposed | SPEC-003, ADR-0007 |
 | [WI-002](WI-002-error-tracking-logging-and-alerts.md) | Error tracking, structured logs and production alerts | Ops | P1 | In progress | ADR-0014 |
 | [WI-003](WI-003-backup-and-restore-drill.md) | Backups, point-in-time recovery and a documented restore drill | Ops | P1 | Proposed | ADR-0003 |

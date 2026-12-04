@@ -26,6 +26,10 @@ export function getEmailTransport(): EmailTransport {
     };
     return transport;
   }
+  if (e.EMAIL_TRANSPORT === "resend") {
+    transport = resendTransport(e.RESEND_API_KEY ?? "", e.EMAIL_FROM);
+    return transport;
+  }
   const t: Transporter = nodemailer.createTransport({
     host: e.SMTP_HOST,
     port: e.SMTP_PORT,
@@ -38,4 +42,22 @@ export function getEmailTransport(): EmailTransport {
     },
   };
   return transport;
+}
+
+/**
+ * Resend's HTTPS API (port 443). For hosts that block outbound SMTP, such as the free tiers of Render and Railway.
+ * Errors carry only the HTTP status: response bodies can echo the recipient address.
+ */
+export function resendTransport(apiKey: string, from: string, fetchImpl: typeof fetch = fetch): EmailTransport {
+  return {
+    async send(msg) {
+      const res = await fetchImpl("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from, to: [msg.to], subject: msg.subject, text: msg.text, html: msg.html }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (!res.ok) throw new Error(`Resend API failed with HTTP ${res.status}`);
+    },
+  };
 }

@@ -2,9 +2,9 @@
 
 - Status: Implemented
 - Owner: Maintainers
-- Work items: WI-000, WI-001
+- Work items: WI-000, WI-001, WI-029
 - ADRs: ADR-0006, ADR-0007, ADR-0008, ADR-0009
-- Last updated: 2026-12-02
+- Last updated: 2026-12-04
 
 ## Summary
 
@@ -27,6 +27,7 @@ Students enroll in free series instantly, and in paid series through a provider 
 - FR-7: Webhooks with invalid signatures MUST be rejected. Valid ones are de-duplicated by event id and acknowledged with 2xx only after processing.
 - FR-8: Refunds require the `orders.refund` permission and revoke access.
 - FR-9: The sandbox provider MUST be refused in production.
+- FR-10: With `PAYMENT_PROVIDER=none`, a paid series MUST be refused with a plain message before any order is created, and free series MUST still enroll. No webhook or reconciliation can grant access.
 
 ## Acceptance criteria
 
@@ -40,6 +41,7 @@ Students enroll in free series instantly, and in paid series through a provider 
 | AC-6 | a webhook with an invalid signature | it is received | it is rejected | `payments.test.ts: "rejects webhooks with invalid signatures"` |
 | AC-7 | a paid order | a non-admin, then an admin, refunds it | only `orders.refund` holders can refund, and access is revoked | `payments.test.ts: "refund revokes access and is admin-only (orders.refund)"` |
 | AC-8 | a free series, or an unverified user | they enroll | free enrolls instantly; the unverified user can't start checkout | `payments.test.ts: "free series enroll immediately without an order"`, `"unverified users cannot start checkout"` |
+| AC-9 | payments switched off (`PAYMENT_PROVIDER=none`) | a student enrolls in a paid, then a free series | the paid one is refused with no order and no access; the free one enrolls | `payments.test.ts: "with payments switched off…"` |
 
 ## Non-functional requirements
 
@@ -56,3 +58,4 @@ None.
 | Date | Change | By |
 | --- | --- | --- |
 | 2026-12-02 | Baseline spec written from existing code and tests | Maintainers |
+| 2026-12-04 | FR-10, AC-9: payments can be switched off (WI-029) | Maintainers |

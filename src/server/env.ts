@@ -6,7 +6,7 @@ const schema = z.object({
   APP_URL: z.string().url().default("http://localhost:3000"),
   SESSION_SECRET: z.string().min(16, "SESSION_SECRET must be at least 16 characters"),
   CRON_SECRET: z.string().min(8).optional(),
-  EMAIL_TRANSPORT: z.enum(["smtp", "console"]).default("smtp"),
+  EMAIL_TRANSPORT: z.enum(["smtp", "resend", "console"]).default("smtp"),
   SMTP_HOST: z.string().default("localhost"),
   SMTP_PORT: z.coerce.number().int().default(1025),
   SMTP_SECURE: z
@@ -15,8 +15,9 @@ const schema = z.object({
     .transform((v) => v === "true"),
   SMTP_USER: z.string().optional(),
   SMTP_PASSWORD: z.string().optional(),
+  RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().default("UPSC Test Series <no-reply@example.com>"),
-  PAYMENT_PROVIDER: z.enum(["sandbox", "razorpay"]).default("sandbox"),
+  PAYMENT_PROVIDER: z.enum(["sandbox", "razorpay", "none"]).default("sandbox"),
   SANDBOX_PAYMENT_SECRET: z.string().optional(),
   RAZORPAY_KEY_ID: z.string().optional(),
   RAZORPAY_KEY_SECRET: z.string().optional(),
@@ -44,6 +45,9 @@ export function env(): Env {
   const e = parsed.data;
   if (e.NODE_ENV === "production" && e.PAYMENT_PROVIDER === "sandbox") {
     throw new Error("PAYMENT_PROVIDER=sandbox is not allowed in production");
+  }
+  if (e.EMAIL_TRANSPORT === "resend" && !e.RESEND_API_KEY) {
+    throw new Error("RESEND_API_KEY is required when EMAIL_TRANSPORT=resend");
   }
   cached = e;
   return e;
