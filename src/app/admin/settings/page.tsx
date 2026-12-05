@@ -6,15 +6,16 @@ import { ActionForm, Checkbox, Field, SubmitButton } from "@/components/form";
 import { PageHeader, EmptyState } from "@/components/ui";
 import { FORMAT_LABEL } from "@/lib/format";
 import { formatDateTime } from "@/lib/time";
-import { savePatternAction, saveExamRulesAction, saveRemindersAction } from "./actions";
+import { savePatternAction, saveExamRulesAction, saveRemindersAction, saveCutoffsAction } from "./actions";
 
 export const metadata: Metadata = { title: "Settings — Admin" };
 
 export default async function SettingsPage() {
   await requirePagePermission("settings.manage");
-  const [reminders, rules, patterns] = await Promise.all([
+  const [reminders, rules, cutoffs, patterns] = await Promise.all([
     getSetting("reminders"),
     getSetting("examRules"),
+    getSetting("cutoffs"),
     listPatterns(),
   ]);
 
@@ -70,6 +71,35 @@ export default async function SettingsPage() {
               ]}
             />
             <SubmitButton>Save exam rules</SubmitButton>
+          </ActionForm>
+        </section>
+        <section aria-labelledby="cutoffs">
+          <h2 id="cutoffs" className="mb-2 font-semibold">
+            Result cut-off line
+          </h2>
+          <ActionForm action={saveCutoffsAction} className="card space-y-4">
+            <p className="text-sm text-slate-600">
+              Full-length GS Paper I results show where the student stands against this reference mark, scaled to the
+              test&apos;s maximum. CSAT always shows the fixed 33% qualifying mark. Display only: scores and ranks are
+              not affected.
+            </p>
+            <Field
+              name="gs1Marks"
+              label="GS Paper I reference cut-off (out of 200)"
+              type="number"
+              min={0}
+              max={200}
+              step="0.01"
+              defaultValue={cutoffs.gs1Marks ?? ""}
+              hint="Use the official figure from UPSC's published cut-off marks. Leave empty to hide the line."
+            />
+            <Field
+              name="gs1Label"
+              label="Label shown to students"
+              defaultValue={cutoffs.gs1Label}
+              hint="For example: “CSE Prelims 2025 General category cut-off”."
+            />
+            <SubmitButton>Save cut-off</SubmitButton>
           </ActionForm>
         </section>
       </div>

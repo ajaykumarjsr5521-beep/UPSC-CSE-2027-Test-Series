@@ -34,6 +34,7 @@ Ordered by priority, then by ID. Every work item file in this folder must appear
 
 | ID | Title | Completed |
 | --- | --- | --- |
+| [WI-035](WI-035-dashboard-next-up-and-clearer-results.md) | Dashboard "Next up" card and clearer results with a cut-off line | 2026-12-05 |
 | [WI-034](WI-034-page-shaped-loading-placeholders.md) | Page-shaped loading placeholders, including the exam screen | 2026-12-05 |
 | [WI-033](WI-033-exam-screen-on-phones.md) | Make the exam screen work on phones, with keyboard shortcuts on desktop | 2026-12-05 |
 | [WI-032](WI-032-phone-navigation-and-shorter-test-page.md) | Phone navigation, current-page highlight and a shorter test page | 2026-12-05 |

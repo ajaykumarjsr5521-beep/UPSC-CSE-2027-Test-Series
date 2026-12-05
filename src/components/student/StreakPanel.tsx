@@ -17,7 +17,11 @@ function StreakBox({ label, s, idleHint }: { label: string; s: Streak; idleHint:
   return (
     <div className="rounded-md border border-slate-200 p-3">
       <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-      <p className="mt-1 text-2xl font-bold text-slate-900">{days(s.current)}</p>
+      {s.current > 0 ? (
+        <p className="mt-1 text-2xl font-bold text-slate-900">{days(s.current)}</p>
+      ) : (
+        <p className="mt-1 text-lg font-semibold text-brand-700">Start today</p>
+      )}
       <p className="text-xs text-slate-500">Longest: {days(s.longest)}</p>
       <p className={`mt-1 text-xs ${s.activeToday ? "text-emerald-700" : "text-amber-700"}`}>
         {s.activeToday ? "Done for today" : idleHint}

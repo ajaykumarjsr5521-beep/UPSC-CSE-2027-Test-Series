@@ -305,7 +305,9 @@ export async function getAttemptResult(user: SessionUser, attemptId: string) {
       answers: true,
       topicStats: true,
       events: { orderBy: { at: "asc" }, select: { type: true, at: true } },
-      test: { select: { id: true, title: true, series: { select: { slug: true, title: true } } } },
+      test: {
+        select: { id: true, title: true, format: true, paper: true, series: { select: { slug: true, title: true } } },
+      },
     },
   });
   const staff = can(user.role, "content.edit") || can(user.role, "support.manage");

@@ -41,6 +41,24 @@ export async function saveExamRulesAction(_prev: ActionResult | null, fd: FormDa
   );
 }
 
+export async function saveCutoffsAction(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  return adminAction(
+    "settings.manage",
+    async (actor) => {
+      const o = formToObject(fd);
+      const raw = typeof o.gs1Marks === "string" ? o.gs1Marks.trim() : "";
+      const marks = raw === "" ? null : Number(raw);
+      await updateSetting(actor.id, "cutoffs", {
+        gs1Marks: marks !== null && Number.isFinite(marks) ? marks : raw === "" ? null : raw,
+        gs1Label: o.gs1Label,
+      });
+      revalidatePath("/results", "layout");
+      return marks === null ? "Cut-off cleared. Results no longer show a GS reference line." : "Cut-off saved.";
+    },
+    PATHS,
+  );
+}
+
 export async function savePatternAction(
   patternId: string,
   _prev: ActionResult | null,

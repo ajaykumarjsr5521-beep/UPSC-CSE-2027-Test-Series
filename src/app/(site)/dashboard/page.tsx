@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { pickNextStep, type NextStep } from "@/lib/next-step";
 import { requirePageUser } from "@/server/auth/current";
 import { getDashboard } from "@/server/services/dashboard";
 import { Alert, Badge, EmptyState, PageHeader, ProgressBar } from "@/components/ui";
@@ -54,6 +55,12 @@ export default async function DashboardPage({
   const d = await getDashboard(user);
   const tz = user.timezone;
   const firstName = (user.displayName || user.name).split(" ")[0];
+  const next = pickNextStep({
+    inProgress: d.inProgress,
+    planNextTest: d.plan?.nextTest ?? null,
+    upcoming: d.upcoming,
+    series: d.series,
+  });
 
   return (
     <div className="space-y-6">
@@ -87,29 +94,7 @@ export default async function DashboardPage({
         </Alert>
       )}
 
-      {d.inProgress.length > 0 && (
-        <section aria-labelledby="resume-heading" className="rounded-lg border border-amber-300 bg-amber-50 p-4">
-          <h2 id="resume-heading" className="font-semibold text-amber-900">
-            Tests in progress
-          </h2>
-          <ul className="mt-2 space-y-2">
-            {d.inProgress.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <span>
-                  <span className="font-medium text-slate-900">{a.test.title}</span>{" "}
-                  <span className="text-slate-600">
-                    · {a.mode === "TIMED" ? "Timed" : "Practice"}
-                    {a.deadlineAt ? ` · ends ${formatDateTime(a.deadlineAt, tz)}` : ""}
-                  </span>
-                </span>
-                <Link className="btn-primary btn-sm" href={`/attempts/${a.id}`}>
-                  Resume<span className="sr-only"> {a.test.title}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <NextUp step={next} tz={tz} />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
@@ -396,5 +381,40 @@ export default async function DashboardPage({
         </div>
       </div>
     </div>
+  );
+}
+
+/** The one next step, above everything else (WI-035). */
+function NextUp({ step, tz }: { step: NextStep; tz: string }) {
+  const resume = step.kind === "resume";
+  return (
+    <section
+      aria-labelledby="next-heading"
+      className={`flex flex-wrap items-center justify-between gap-4 rounded-xl p-5 ${resume ? "border border-amber-300 bg-amber-50" : "bg-gradient-to-r from-brand-800 to-brand-600 text-white"}`}
+    >
+      <div className="min-w-0">
+        <p className={`text-xs font-semibold tracking-wide uppercase ${resume ? "text-amber-800" : "text-brand-100"}`}>
+          {step.eyebrow}
+        </p>
+        <h2 id="next-heading" className={`mt-1 text-xl font-semibold ${resume ? "text-slate-900" : "text-white"}`}>
+          {step.title}
+        </h2>
+        {(step.date || step.detail) && (
+          <p className={`mt-1 text-sm ${resume ? "text-slate-700" : "text-brand-50"}`}>
+            {step.date && (
+              <>
+                {resume ? "Ends " : ""}
+                <time dateTime={step.date.toISOString()}>{formatDateTime(step.date, tz)}</time>
+                {step.detail ? " · " : ""}
+              </>
+            )}
+            {step.detail}
+          </p>
+        )}
+      </div>
+      <Link href={step.href} className={resume ? "btn-primary" : "btn bg-white text-brand-800 hover:bg-brand-50"}>
+        {step.cta} →
+      </Link>
+    </section>
   );
 }
