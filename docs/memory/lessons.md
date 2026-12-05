@@ -46,6 +46,7 @@ Short, dated entries. Format: **area — lesson** (date). Then why it matters an
 
 ## UI and layout
 
+- **tests — headless browsers have no keyboard focus** (2026-12-05). CDP `Input.dispatchKeyEvent` does nothing when `document.hasFocus()` is false (headless Edge/Chrome), so the exam shortcuts looked broken in automation. Dispatch `new KeyboardEvent("keydown", …)` on `window` instead, and remember headless also reports `webkitFullscreenEnabled`.
 - **ui — phone overflow comes from grids and sr-only labels** (2026-12-05). A grid with no base `grid-cols-*` sizes its one column to the widest child, and `.sr-only` spans (absolutely positioned) escape an unpositioned `overflow-x-auto` box. Both made pages scroll sideways at 390 px. `globals.css` now sets `min-width: 0` on grid children and `position: relative` on scroll boxes. Check `document.documentElement.scrollWidth` at 390 px after layout changes.
 
 ## Tooling and docs

@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { useRouter } from "next/navigation";
 import { attachIntegrityGuards, type IntegrityEventType } from "./integrity";
 import { enterFullscreen, exitFullscreen, fullscreenSupported, isFullscreen, onFullscreenChange } from "./fullscreen";
+import { QuestionPalette } from "./QuestionPalette";
+import { examShortcut } from "./shortcuts";
 
 export type ExamQuestion = {
   id: string;
@@ -71,6 +73,7 @@ export default function ExamClient({ initial }: { initial: ExamState }) {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("saved");
   const [phase, setPhase] = useState<"active" | "submitting" | "terminated" | "done">("active");
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
   // Fullscreen gate (SPEC-001 FR-11). Both snapshots are false on the server, so the gate appears after hydration.
@@ -291,14 +294,50 @@ export default function ExamClient({ initial }: { initial: ExamState }) {
     let answered = 0;
     let marked = 0;
     let visited = 0;
+    let notAnswered = 0;
     for (const q of qs) {
       const a = answers[q.id];
       if (a.selectedChoiceId) answered++;
       if (a.markedForReview) marked++;
       if (a.visited) visited++;
+      if (a.visited && !a.selectedChoiceId && !a.markedForReview) notAnswered++;
     }
-    return { answered, marked, unanswered: qs.length - answered, notVisited: qs.length - visited };
+    return { answered, marked, notAnswered, unanswered: qs.length - answered, notVisited: qs.length - visited };
   }, [answers, qs]);
+
+  const toggleMark = () => {
+    const qid = qs[current].id;
+    const wasMarked = answersRef.current[qid].markedForReview;
+    update(qid, { markedForReview: !wasMarked });
+    if (!wasMarked) go(current + 1);
+  };
+
+  // Desktop keyboard shortcuts (WI-033). Off while a dialog, the sheet or the fullscreen prompt is open.
+  const shortcutsOn = phase === "active" && !confirmOpen && !paletteOpen && !fsGate;
+  useEffect(() => {
+    if (!shortcutsOn) return;
+    const onKey = (e: KeyboardEvent) => {
+      const q = qs[current];
+      const sc = examShortcut(e, q.choices.length);
+      if (!sc) return;
+      e.preventDefault();
+      if (sc.type === "choose") update(q.id, { selectedChoiceId: q.choices[sc.index].id });
+      else if (sc.type === "next") go(current + 1);
+      else if (sc.type === "prev") go(current - 1);
+      else toggleMark();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  useEffect(() => {
+    if (!paletteOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPaletteOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [paletteOpen]);
 
   if (phase === "terminated") {
     return (
@@ -323,15 +362,19 @@ export default function ExamClient({ initial }: { initial: ExamState }) {
     <div className="flex min-h-screen flex-col">
       <div className="exam-print-notice p-8 text-center">Printing exam content is not permitted.</div>
       <header className="sticky top-0 z-10 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2">
-          <div>
-            <p className="text-xs font-medium text-brand-700">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2">
+          <div className="min-w-0">
+            <p className="hidden text-xs font-medium text-brand-700 sm:block">
               Arjuna Test Series · {initial.mode === "TIMED" ? "Timed exam" : "Practice mode"}
             </p>
-            <h1 className="text-base font-semibold">{initial.title}</h1>
+            <h1 className="truncate text-sm font-semibold sm:text-base">{initial.title}</h1>
           </div>
-          <div className="flex items-center gap-4">
-            <span className="text-xs text-slate-500" aria-live="polite">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+            <span
+              className={`h-2 w-2 rounded-full sm:hidden ${saveStatus === "error" ? "bg-amber-500" : saveStatus === "saving" ? "bg-slate-400" : "bg-emerald-500"}`}
+              aria-hidden="true"
+            />
+            <span className="sr-only text-xs text-slate-500 sm:not-sr-only" aria-live="polite">
               {saveStatus === "saving"
                 ? "Saving…"
                 : saveStatus === "error"
@@ -340,15 +383,22 @@ export default function ExamClient({ initial }: { initial: ExamState }) {
             </span>
             {deadline && (
               <div
-                className={`rounded-md px-3 py-1 font-mono text-lg font-bold ${low ? "bg-red-100 text-red-700" : "bg-slate-100"}`}
+                className={`rounded-md px-2 py-1 font-mono text-base font-bold sm:px-3 sm:text-lg ${low ? "bg-red-100 text-red-700" : "bg-slate-100"}`}
                 role="timer"
                 aria-label="Time remaining"
               >
                 {remaining === null ? "--:--" : fmtClock(remaining)}
               </div>
             )}
-            <button className="btn-primary" onClick={() => setConfirmOpen(true)} disabled={phase !== "active"}>
-              {phase === "submitting" ? "Submitting…" : "Submit test"}
+            <button className="btn-primary px-3" onClick={() => setConfirmOpen(true)} disabled={phase !== "active"}>
+              {phase === "submitting" ? (
+                "Submitting…"
+              ) : (
+                <>
+                  <span className="sm:hidden">Submit</span>
+                  <span className="hidden sm:inline">Submit test</span>
+                </>
+              )}
             </button>
           </div>
         </div>
@@ -363,8 +413,8 @@ export default function ExamClient({ initial }: { initial: ExamState }) {
         </div>
       )}
 
-      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 lg:grid-cols-[1fr_300px]">
-        <section aria-labelledby="qhead" className="exam-protected card" onCopy={(e) => e.preventDefault()}>
+      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 pt-4 pb-28 sm:pt-6 lg:grid-cols-[1fr_300px] lg:pb-6">
+        <section aria-labelledby="qhead" className="exam-protected card self-start" onCopy={(e) => e.preventDefault()}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
             <span id="qhead" className="text-sm font-semibold text-slate-800">
               Question {current + 1} of {qs.length}
@@ -399,83 +449,34 @@ export default function ExamClient({ initial }: { initial: ExamState }) {
               );
             })}
           </fieldset>
-          <div className="mt-6 flex flex-wrap gap-2">
-            <button className="btn-secondary" onClick={() => go(current - 1)} disabled={current === 0}>
-              Previous
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            <button className="btn-secondary" onClick={toggleMark} aria-pressed={a.markedForReview}>
+              {a.markedForReview ? "Unmark review" : "Mark for review & next"}
             </button>
             <button
-              className="btn-secondary"
+              className="btn-ghost text-slate-600"
               onClick={() => update(q.id, { selectedChoiceId: null })}
               disabled={!a.selectedChoiceId}
             >
               Clear response
             </button>
-            <button
-              className="btn-secondary"
-              onClick={() => {
-                update(q.id, { markedForReview: !a.markedForReview });
-                if (!a.markedForReview) go(current + 1);
-              }}
-              aria-pressed={a.markedForReview}
-            >
-              {a.markedForReview ? "Unmark review" : "Mark for review & next"}
-            </button>
-            <button className="btn-primary" onClick={() => go(current + 1)} disabled={current === qs.length - 1}>
-              Save & next
-            </button>
+            <div className="ml-auto hidden gap-2 lg:flex">
+              <button className="btn-secondary" onClick={() => go(current - 1)} disabled={current === 0}>
+                ← Previous
+              </button>
+              <button className="btn-primary" onClick={() => go(current + 1)} disabled={current === qs.length - 1}>
+                Save &amp; next →
+              </button>
+            </div>
           </div>
+          <p className="mt-4 hidden text-xs text-slate-400 lg:block">
+            Shortcuts: <kbd>A</kbd>–<kbd>D</kbd> choose · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>M</kbd> mark for review
+          </p>
         </section>
 
-        <aside aria-label="Question navigation" className="card h-fit">
+        <aside aria-label="Question navigation" className="card hidden h-fit lg:block">
           <p className="mb-2 text-sm font-semibold">Questions</p>
-          <div className="grid grid-cols-6 gap-1.5">
-            {qs.map((qq, i) => {
-              const s = answers[qq.id];
-              const cls =
-                s.selectedChoiceId && s.markedForReview
-                  ? "bg-purple-600 text-white"
-                  : s.markedForReview
-                    ? "bg-purple-200 text-purple-900"
-                    : s.selectedChoiceId
-                      ? "bg-emerald-600 text-white"
-                      : s.visited
-                        ? "bg-red-100 text-red-800"
-                        : "bg-slate-100 text-slate-700";
-              const label = `Question ${i + 1}: ${s.selectedChoiceId ? "answered" : s.visited ? "not answered" : "not visited"}${s.markedForReview ? ", marked for review" : ""}`;
-              return (
-                <button
-                  key={qq.id}
-                  onClick={() => go(i)}
-                  className={`h-8 rounded text-xs font-semibold ${cls} ${i === current ? "ring-2 ring-brand-700 ring-offset-1" : ""}`}
-                  aria-label={label}
-                  aria-current={i === current}
-                >
-                  {i + 1}
-                </button>
-              );
-            })}
-          </div>
-          <ul className="mt-4 space-y-1 text-xs text-slate-600">
-            <li>
-              <span className="mr-1 inline-block h-3 w-3 rounded bg-emerald-600 align-middle" /> Answered (
-              {counts.answered})
-            </li>
-            <li>
-              <span className="mr-1 inline-block h-3 w-3 rounded bg-red-100 align-middle" /> Not answered
-            </li>
-            <li>
-              <span className="mr-1 inline-block h-3 w-3 rounded bg-slate-100 align-middle" /> Not visited (
-              {counts.notVisited})
-            </li>
-            <li>
-              <span className="mr-1 inline-block h-3 w-3 rounded bg-purple-200 align-middle" /> Marked for review (
-              {counts.marked})
-            </li>
-            <li>
-              <span className="mr-1 inline-block h-3 w-3 rounded bg-purple-600 align-middle" /> Answered & marked
-              (evaluated)
-            </li>
-          </ul>
+          <QuestionPalette ids={qs.map((qq) => qq.id)} answers={answers} current={current} counts={counts} onGo={go} />
           {enforce && (
             <p className="mt-4 rounded bg-red-50 p-2 text-xs text-red-800">
               Leaving this page or window ends the test immediately.
@@ -483,6 +484,74 @@ export default function ExamClient({ initial }: { initial: ExamState }) {
           )}
         </aside>
       </div>
+
+      <nav
+        aria-label="Question navigation"
+        className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:hidden"
+      >
+        <div className="mx-auto flex max-w-xl items-center gap-2">
+          <button
+            className="btn-secondary px-3 py-3"
+            onClick={() => go(current - 1)}
+            disabled={current === 0}
+            aria-label="Previous question"
+          >
+            ←
+          </button>
+          <button
+            className="btn-secondary flex-1 py-3"
+            onClick={() => setPaletteOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={paletteOpen}
+          >
+            Questions {current + 1}/{qs.length} ▴
+          </button>
+          <button
+            className="btn-primary px-4 py-3"
+            onClick={() => go(current + 1)}
+            disabled={current === qs.length - 1}
+          >
+            Next →
+          </button>
+        </div>
+      </nav>
+
+      {paletteOpen && (
+        <div className="fixed inset-0 z-20 lg:hidden" role="dialog" aria-modal="true" aria-labelledby="palette-title">
+          <button
+            className="absolute inset-0 h-full w-full bg-slate-900/40"
+            aria-label="Close question list"
+            tabIndex={-1}
+            onClick={() => setPaletteOpen(false)}
+          />
+          <div className="absolute inset-x-0 bottom-0 max-h-[75vh] overflow-y-auto rounded-t-2xl bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 id="palette-title" className="text-base font-semibold">
+                Questions · {counts.answered} of {qs.length} answered
+              </h2>
+              <button className="btn-ghost px-3" onClick={() => setPaletteOpen(false)} autoFocus>
+                Close
+              </button>
+            </div>
+            <QuestionPalette
+              ids={qs.map((qq) => qq.id)}
+              answers={answers}
+              current={current}
+              counts={counts}
+              columns="grid-cols-7 sm:grid-cols-10"
+              onGo={(i) => {
+                go(i);
+                setPaletteOpen(false);
+              }}
+            />
+            {enforce && (
+              <p className="mt-4 rounded bg-red-50 p-2 text-xs text-red-800">
+                Leaving this page or minimising ends the test immediately.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
       {fsGate && (
         <div

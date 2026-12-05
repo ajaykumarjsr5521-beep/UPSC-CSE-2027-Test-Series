@@ -2,7 +2,7 @@
 
 - Status: Implemented
 - Owner: Maintainers
-- Work items: WI-000, WI-030
+- Work items: WI-000, WI-030, WI-033
 - ADRs: ADR-0005, ADR-0009, ADR-0010
 - Last updated: 2026-12-05
 
