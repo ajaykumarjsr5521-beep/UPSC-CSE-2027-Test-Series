@@ -4,6 +4,7 @@ import { can } from "@/server/auth/permissions";
 import { PRODUCT_NAME } from "@/lib/format";
 import { BrandLockup } from "@/components/Brand";
 import { SiteNav } from "@/components/nav/SiteNav";
+import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { countUnreadNotifications } from "@/server/queries/student-pages";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -38,9 +39,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </main>
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-4 py-6 text-sm text-slate-600">
-          <p>
-            © {new Date().getFullYear()} {PRODUCT_NAME} · UPSC CSE Prelims 2027
-          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p>
+              © {new Date().getFullYear()} {PRODUCT_NAME} · UPSC CSE Prelims 2027
+            </p>
+            <ThemeSwitch />
+          </div>
           <nav aria-label="Footer" className="flex flex-wrap gap-4">
             <Link className="link" href="/integrity-policy">
               Exam integrity policy

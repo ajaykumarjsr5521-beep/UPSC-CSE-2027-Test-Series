@@ -4,6 +4,7 @@ import { requirePagePermission } from "@/server/auth/current";
 import { can, type Permission } from "@/server/auth/permissions";
 import { PRODUCT_NAME } from "@/lib/format";
 import { ArjunaMark } from "@/components/Brand";
+import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { NavLinks, type NavItem } from "./_components/nav-links";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
@@ -35,6 +36,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             {PRODUCT_NAME} — Admin
           </Link>
           <div className="flex flex-wrap items-center gap-3 text-sm">
+            <ThemeSwitch />
             <span className="text-slate-600">
               {user.name}{" "}
               <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-700">

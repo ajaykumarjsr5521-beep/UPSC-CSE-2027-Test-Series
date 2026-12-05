@@ -168,19 +168,19 @@ export function LineChart({
   return (
     <figure>
       <svg viewBox={`0 0 ${w} ${h}`} className="h-auto w-full" role="img" aria-label={label}>
-        <line x1={pad} y1={h - pad} x2={w - pad} y2={h - pad} stroke="#cbd5e1" />
-        <line x1={pad} y1={pad} x2={pad} y2={h - pad} stroke="#cbd5e1" />
-        <text x={4} y={pad} fontSize="10" fill="#64748b">
+        <line x1={pad} y1={h - pad} x2={w - pad} y2={h - pad} stroke="#cbd5e1" className="chart-axis" />
+        <line x1={pad} y1={pad} x2={pad} y2={h - pad} stroke="#cbd5e1" className="chart-axis" />
+        <text x={4} y={pad} fontSize="10" fill="#64748b" className="chart-label">
           {Math.round(max)}
           {yLabel}
         </text>
-        <text x={4} y={h - pad} fontSize="10" fill="#64748b">
+        <text x={4} y={h - pad} fontSize="10" fill="#64748b" className="chart-label">
           {Math.round(min)}
           {yLabel}
         </text>
-        <path d={d} fill="none" stroke="#4f46e5" strokeWidth="2.5" />
+        <path d={d} fill="none" stroke="#4f46e5" strokeWidth="2.5" className="chart-line" />
         {points.map((p, i) => (
-          <circle key={i} cx={sx(i)} cy={sy(p.y)} r="4" fill="#4f46e5">
+          <circle key={i} cx={sx(i)} cy={sy(p.y)} r="4" fill="#4f46e5" className="chart-dot">
             <title>{`${p.x}: ${p.y}${yLabel}`}</title>
           </circle>
         ))}

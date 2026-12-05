@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./theme-dark.css";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { PRODUCT_NAME, TAGLINE } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -11,7 +13,11 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    // The inline script sets the "dark" class before first paint, so the server HTML and the client differ there.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-screen antialiased">
         <a
           href="#main"

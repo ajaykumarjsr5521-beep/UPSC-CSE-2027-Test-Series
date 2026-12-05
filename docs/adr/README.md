@@ -22,5 +22,6 @@ Why the system is built the way it is. Process: [ADR-0001](0001-record-architect
 | [0014](0014-scrubbed-json-logs-as-the-observability-interface.md) | Use scrubbed JSON logs on stdout as the observability interface | Accepted | 2026-12-03 |
 | [0015](0015-store-notebook-state-per-student-question.md) | Store notebook state as one row per student and question | Accepted | 2026-12-03 |
 | [0016](0016-role-based-session-lifetime-and-refreshed-cookie.md) | Role-based sliding session lifetime with a refreshed session cookie | Accepted | 2026-12-05 |
+| [0017](0017-dark-theme-as-a-central-palette-map.md) | Dark theme as one central palette map, chosen per device | Accepted | 2026-12-05 |
 
 ADRs 0002–0011 were recorded retroactively: they document decisions already embodied in the code when the process was adopted.
