@@ -118,6 +118,33 @@ describe("authentication", () => {
     });
   });
 
+  it("staff sessions slide for a year, student sessions for 30 days", async () => {
+    const DAY = 24 * 60 * 60 * 1000;
+    await createUser({ email: "staff@example.com", password: "StaffPass12345", role: "ADMIN" });
+    await createUser({ email: "kid@example.com", password: "KidPass12345" });
+    const staff = await auth.login({ email: "staff@example.com", password: "StaffPass12345" }, ctx());
+    const student = await auth.login({ email: "kid@example.com", password: "KidPass12345" }, ctx());
+    const daysLeft = (d: Date) => Math.round((d.getTime() - Date.now()) / DAY);
+    expect(daysLeft(staff.session.expiresAt)).toBe(365);
+    expect(daysLeft(student.session.expiresAt)).toBe(30);
+
+    // An admin who comes back after 200 idle days is still signed in, and the expiry slides forward.
+    const id = sha256(staff.session.token);
+    await prisma.session.update({
+      where: { id },
+      data: { lastSeenAt: new Date(Date.now() - 200 * DAY), expiresAt: new Date(Date.now() + 165 * DAY) },
+    });
+    expect((await validateSessionToken(staff.session.token))?.role).toBe("ADMIN");
+    expect(daysLeft((await prisma.session.findUniqueOrThrow({ where: { id } })).expiresAt)).toBe(365);
+
+    // A student session past its expiry is gone.
+    await prisma.session.update({
+      where: { id: sha256(student.session.token) },
+      data: { expiresAt: new Date(Date.now() - 1000) },
+    });
+    expect(await validateSessionToken(student.session.token)).toBeNull();
+  });
+
   it("suspended users lose sessions and cannot log in", async () => {
     const admin = await createUser({ role: "ADMIN" });
     await createUser({ email: "sus@example.com", password: "SusPass12345" });

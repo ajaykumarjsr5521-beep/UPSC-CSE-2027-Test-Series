@@ -9,7 +9,7 @@ Why the system is built the way it is. Process: [ADR-0001](0001-record-architect
 | [0001](0001-record-architecture-decisions.md) | Record architecture decisions as MADR-style ADRs | Accepted | 2026-12-02 |
 | [0002](0002-single-nextjs-deployable.md) | Ship one Next.js App Router deployable (modular monolith) | Accepted | 2026-12-02 |
 | [0003](0003-postgresql-and-prisma.md) | Use PostgreSQL 16 with Prisma as the only datastore | Accepted | 2026-12-02 |
-| [0004](0004-database-sessions-and-argon2id.md) | Custom database-backed sessions with argon2id passwords | Accepted | 2026-12-02 |
+| [0004](0004-database-sessions-and-argon2id.md) | Custom database-backed sessions with argon2id passwords | Superseded by ADR-0016 | 2026-12-02 |
 | [0005](0005-server-authoritative-exams-and-immutable-snapshots.md) | Server-authoritative exams against immutable test-version snapshots | Accepted | 2026-12-02 |
 | [0006](0006-integer-hundredths-for-marks.md) | Compute marks in integer hundredths and money in integer paise | Accepted | 2026-12-02 |
 | [0007](0007-pluggable-payment-provider-with-server-verification.md) | Pluggable payment provider, server-verified, with a signed sandbox | Accepted | 2026-12-02 |
@@ -21,5 +21,6 @@ Why the system is built the way it is. Process: [ADR-0001](0001-record-architect
 | [0013](0013-prisma-7-with-node-postgres-driver-adapter.md) | Connect through Prisma 7's node-postgres driver adapter, with an in-repo generated client | Accepted | 2026-12-02 |
 | [0014](0014-scrubbed-json-logs-as-the-observability-interface.md) | Use scrubbed JSON logs on stdout as the observability interface | Accepted | 2026-12-03 |
 | [0015](0015-store-notebook-state-per-student-question.md) | Store notebook state as one row per student and question | Accepted | 2026-12-03 |
+| [0016](0016-role-based-session-lifetime-and-refreshed-cookie.md) | Role-based sliding session lifetime with a refreshed session cookie | Accepted | 2026-12-05 |
 
 ADRs 0002–0011 were recorded retroactively: they document decisions already embodied in the code when the process was adopted.

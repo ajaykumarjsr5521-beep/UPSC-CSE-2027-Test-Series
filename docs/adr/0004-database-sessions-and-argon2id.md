@@ -1,6 +1,6 @@
 # ADR-0004: Custom database-backed sessions with argon2id passwords
 
-- Status: Accepted
+- Status: Superseded by ADR-0016
 - Date: 2026-12-02 (recorded retroactively)
 - Deciders: Maintainers
 - Supersedes: —

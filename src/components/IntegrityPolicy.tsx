@@ -15,6 +15,10 @@ export function IntegrityPolicyText({ policy = "TERMINATE" }: { policy?: "TERMIN
         </p>
       )}
       <ul className="list-disc space-y-1 pl-5">
+        <li>
+          The test opens in full screen. If you leave full screen (for example with Esc), the questions are hidden until
+          you return; the timer keeps running.
+        </li>
         <li>Selecting, copying, printing and right-clicking question content are disabled during the exam.</li>
         <li>
           We record exam-session events only: start, submit, time-up, leaving the page, and blocked

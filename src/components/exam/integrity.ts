@@ -3,6 +3,8 @@
  * and detect leaving the exam page; they cannot prevent screenshots, external cameras or
  * screen recording, and the server — not this code — is the security boundary for answer keys.
  */
+import { isFullscreen, onFullscreenChange } from "./fullscreen";
+
 export type IntegrityEventType =
   | "VISIBILITY_HIDDEN"
   | "WINDOW_BLUR"
@@ -21,6 +23,8 @@ export type IntegrityOptions = {
   onEvent: (type: IntegrityEventType) => void;
   /** Ignore blur for this long after mount (e.g. browser permission prompts at load). */
   blurGraceMs?: number;
+  /** Ignore blur for this long after entering or leaving fullscreen (some browsers blur briefly). */
+  fullscreenBlurGraceMs?: number;
   throttleMs?: number;
   now?: () => number;
 };
@@ -30,6 +34,7 @@ export function attachIntegrityGuards(win: Window, doc: Document, opts: Integrit
   const mountedAt = now();
   const last = new Map<IntegrityEventType, number>();
   let violated = false;
+  let lastFullscreenChange = -Infinity;
   const throttleMs = opts.throttleMs ?? 3000;
 
   const emit = (type: IntegrityEventType) => {
@@ -49,6 +54,7 @@ export function attachIntegrityGuards(win: Window, doc: Document, opts: Integrit
   };
   const onBlur = () => {
     if (now() - mountedAt < (opts.blurGraceMs ?? 1500)) return;
+    if (now() - lastFullscreenChange < (opts.fullscreenBlurGraceMs ?? 1000)) return;
     // A blur while the document is still visible means focus moved to another window/app.
     violate("WINDOW_BLUR");
   };
@@ -85,7 +91,8 @@ export function attachIntegrityGuards(win: Window, doc: Document, opts: Integrit
   };
   const onBeforePrint = () => emit("PRINT_BLOCKED");
   const onFullscreen = () => {
-    if (!doc.fullscreenElement) emit("FULLSCREEN_EXIT");
+    lastFullscreenChange = now();
+    if (!isFullscreen(doc)) emit("FULLSCREEN_EXIT");
   };
 
   doc.addEventListener("visibilitychange", onVisibility);
@@ -97,7 +104,7 @@ export function attachIntegrityGuards(win: Window, doc: Document, opts: Integrit
   doc.addEventListener("dragstart", onDragStart);
   doc.addEventListener("keydown", onKeyDown, true);
   win.addEventListener("beforeprint", onBeforePrint);
-  doc.addEventListener("fullscreenchange", onFullscreen);
+  const offFullscreen = onFullscreenChange(doc, onFullscreen);
 
   return () => {
     doc.removeEventListener("visibilitychange", onVisibility);
@@ -109,6 +116,6 @@ export function attachIntegrityGuards(win: Window, doc: Document, opts: Integrit
     doc.removeEventListener("dragstart", onDragStart);
     doc.removeEventListener("keydown", onKeyDown, true);
     win.removeEventListener("beforeprint", onBeforePrint);
-    doc.removeEventListener("fullscreenchange", onFullscreen);
+    offFullscreen();
   };
 }

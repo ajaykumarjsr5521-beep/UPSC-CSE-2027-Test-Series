@@ -8,6 +8,11 @@ Short, dated entries. Format: **area — lesson** (date). Then why it matters an
 - **attempts — time taken is capped at the deadline** (2026-12-02). A late `finalize-attempts` run must not inflate `timeTakenSec`, because that would change `SCORE_THEN_TIME` rankings. Keep the `effectiveEnd` logic.
 - **exam client — send pending answers with the termination event** (2026-12-02). On `visibilitychange`, the page may be frozen right after. The client sends unsaved answers inside the event request with `keepalive: true`, and the server saves them before finalising. Don't split this into two requests.
 - **integrity — blur has a grace period on start** (2026-12-02). The integrity guard ignores `blur` for `blurGraceMs` (default 1500 ms) after mount, because browser prompts and focus shifts during load caused false terminations. Keep the grace period when refactoring `src/components/exam/integrity.ts`.
+- **exam client — fullscreen needs a click, and Esc always wins** (2026-12-05). `requestFullscreen` only works inside a user gesture, so the exam shows a "Enter full screen" button rather than entering on load; a reload or resume shows it again. Students can always leave with Esc, and iPhone Safari has no page fullscreen at all, so the gate hides questions instead of terminating, and is skipped when unsupported or refused (SPEC-001 FR-11).
+
+## Auth and sessions
+
+- **auth — the cookie must be refreshed, not just the session row** (2026-12-05). `validateSessionToken` slides the DB expiry, but server components cannot set cookies, so the cookie's Max-Age used to lapse 30 days after login. `src/proxy.ts` now re-issues it on page GETs (ADR-0016). Keep it GET-only: a Set-Cookie from the proxy on a POST could overwrite a logout.
 
 ## Payments
 
@@ -38,6 +43,10 @@ Short, dated entries. Format: **area — lesson** (date). Then why it matters an
 
 - **logs — Next.js prints uncaught errors before our scrubber sees them** (2026-12-03). `onRequestError` adds a scrubbed JSON line but doesn't replace Next's own output. Keep secrets out of `Error` messages at the source (ADR-0014).
 - **prisma — `errorFormat: "minimal"` does not hide query arguments** (2026-12-03). It is already the production default and only drops the code location; `PrismaClientValidationError` still prints the whole query. `src/server/log.ts` strips it, and Prisma's own `log` is off in production. Log through `logEvent`/`logUnexpected`, not `console`.
+
+## UI and layout
+
+- **ui — phone overflow comes from grids and sr-only labels** (2026-12-05). A grid with no base `grid-cols-*` sizes its one column to the widest child, and `.sr-only` spans (absolutely positioned) escape an unpositioned `overflow-x-auto` box. Both made pages scroll sideways at 390 px. `globals.css` now sets `min-width: 0` on grid children and `position: relative` on scroll boxes. Check `document.documentElement.scrollWidth` at 390 px after layout changes.
 
 ## Tooling and docs
 
