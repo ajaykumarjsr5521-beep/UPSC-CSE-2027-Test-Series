@@ -75,14 +75,14 @@ export function SiteNav({ user, brand }: { user: NavUser | null; brand: ReactNod
             <AccountMenu user={user} pathname={pathname} />
           </div>
         ) : (
-          <nav aria-label="Main" className="flex items-center gap-1 text-sm">
+          // WI-036: on phones the signed-out header keeps only Sign in and Join free, so neither is cut off.
+          <nav aria-label="Main" className="flex items-center gap-1 text-sm whitespace-nowrap">
             <Link
-              className={`btn px-3 ${active === "tests" ? "bg-brand-50 text-brand-800" : "text-slate-700 hover:bg-slate-100"}`}
+              className={`btn hidden px-3 sm:inline-flex ${active === "tests" ? "bg-brand-50 text-brand-800" : "text-slate-700 hover:bg-slate-100"}`}
               href="/series"
               aria-current={active === "tests" ? "page" : undefined}
             >
-              <span className="sm:hidden">Tests</span>
-              <span className="hidden sm:inline">Test series</span>
+              Test series
             </Link>
             <Link className="btn-ghost px-3" href="/login">
               Sign in

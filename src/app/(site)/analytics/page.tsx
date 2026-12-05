@@ -8,7 +8,7 @@ import { StreakPanel } from "@/components/student/StreakPanel";
 import { FORMAT_LABEL, pct } from "@/lib/format";
 import { formatDate, formatDuration } from "@/lib/time";
 
-export const metadata: Metadata = { title: "Performance analysis" };
+export const metadata: Metadata = { title: "Analysis" };
 
 function Section({
   id,
@@ -42,10 +42,7 @@ export default async function AnalyticsPage() {
   if (a.summary.testsTaken === 0) {
     return (
       <div className="space-y-6">
-        <PageHeader
-          title="Performance analysis"
-          subtitle="Score trends, accuracy, time management and topic-wise strengths."
-        />
+        <PageHeader title="Analysis" subtitle="Score trends, accuracy, time management and topic-wise strengths." />
         <EmptyState
           title="No submitted attempts yet"
           action={
@@ -72,7 +69,7 @@ export default async function AnalyticsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Performance analysis"
+        title="Analysis"
         subtitle="Computed only from server-scored, submitted attempts. Practice attempts are included in accuracy but not in rankings."
         actions={
           <Link className="btn-secondary" href="/my-tests">
