@@ -9,6 +9,12 @@ import { pct } from "@/lib/format";
 import { getTestLeaderboard } from "@/server/services/leaderboard";
 import { canUseNotebook, getBookmarks } from "@/server/services/notebook";
 import { BookmarkButton } from "@/components/student/BookmarkButton";
+import { getSetting } from "@/server/services/settings";
+import { cutoffFor, fromX100, gapX100 } from "@/lib/cutoff";
+import { ScoreMeter } from "@/components/student/ScoreMeter";
+
+/** Long tests open on the questions that need attention (WI-035). */
+const LONG_TEST = 30;
 
 export const dynamic = "force-dynamic";
 
@@ -41,15 +47,31 @@ export default async function ResultPage({
         )
       : new Map<string, boolean>();
   const attempted = a.correct + a.incorrect;
-  const questions = r.questions.filter((q) =>
-    filter === "incorrect"
+  const cutoffs = await getSetting("cutoffs");
+  const cutoff = cutoffFor({
+    format: r.test.format,
+    paper: r.test.paper,
+    maxScore: a.maxScore,
+    gs1Marks: cutoffs.gs1Marks,
+    gs1Label: cutoffs.gs1Label,
+  });
+  const valid = ["all", "correct", "incorrect", "unanswered"] as const;
+  type FilterKey = (typeof valid)[number];
+  const active: FilterKey = valid.includes(filter as FilterKey)
+    ? (filter as FilterKey)
+    : r.questions.length >= LONG_TEST && a.incorrect > 0
+      ? "incorrect"
+      : "all";
+  const matches = (q: (typeof r.questions)[number], k: FilterKey) =>
+    k === "incorrect"
       ? q.isCorrect === false
-      : filter === "unanswered"
+      : k === "unanswered"
         ? q.isCorrect === null
-        : filter === "correct"
+        : k === "correct"
           ? q.isCorrect === true
-          : true,
-  );
+          : true;
+  const questions = r.questions.filter((q) => matches(q, active));
+  const filterCounts = Object.fromEntries(valid.map((k) => [k, r.questions.filter((q) => matches(q, k)).length]));
 
   return (
     <div>
@@ -92,26 +114,48 @@ export default async function ResultPage({
         </div>
       )}
 
-      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-4 md:grid-cols-4">
         <Stat
           label="Score"
           value={`${a.score} / ${a.maxScore}`}
           hint={`${pct(a.score, a.maxScore)}% · +${r.marksPerCorrect} / −${r.negativeMarks}`}
         />
-        <Stat label="Accuracy" value={`${a.accuracy}%`} hint={`${a.correct} correct of ${attempted} attempted`} />
-        <Stat label="Time taken" value={formatDuration(a.timeTakenSec)} hint={`of ${r.durationMinutes} min`} />
         <Stat
           label="Rank"
           value={lb?.enabled && lb.viewer ? `#${lb.viewer.rank}` : "—"}
           hint={
-            lb?.enabled ? `${lb.participants} participants` : a.rankable ? "" : "Not ranked (practice or re-attempt)"
+            lb?.enabled ? `of ${lb.participants} participants` : a.rankable ? "" : "Not ranked (practice or re-attempt)"
           }
         />
-        <Stat label="Correct" value={a.correct} />
-        <Stat label="Incorrect" value={a.incorrect} />
-        <Stat label="Unanswered" value={a.unanswered} />
-        <Stat label="Attempted" value={attempted} hint={`of ${r.questions.length}`} />
+        <Stat label="Accuracy" value={`${a.accuracy}%`} hint={`${a.correct} correct of ${attempted} attempted`} />
+        <Stat label="Time taken" value={formatDuration(a.timeTakenSec)} hint={`of ${r.durationMinutes} min`} />
       </div>
+
+      <section className="card mb-6 space-y-5" aria-label="Score breakdown">
+        <AnswerSplit correct={a.correct} incorrect={a.incorrect} unanswered={a.unanswered} />
+        {cutoff && (
+          <div>
+            <ScoreMeter
+              scoreX100={Math.round(a.score * 100)}
+              maxX100={Math.round(a.maxScore * 100)}
+              cutoffX100={cutoff.marksX100}
+              cutoffLabel={cutoff.label}
+            />
+            <p
+              className={`mt-2 text-sm font-medium ${gapX100(a.score, cutoff) >= 0 ? "text-emerald-800" : "text-amber-800"}`}
+            >
+              {gapX100(a.score, cutoff) >= 0
+                ? `${fromX100(gapX100(a.score, cutoff))} marks above the ${cutoff.kind === "qualifying" ? "qualifying mark" : "reference cut-off"} (${fromX100(cutoff.marksX100)}).`
+                : `${fromX100(-gapX100(a.score, cutoff))} marks short of the ${cutoff.kind === "qualifying" ? "qualifying mark" : "reference cut-off"} (${fromX100(cutoff.marksX100)}).`}
+              {cutoff.kind === "reference" && (
+                <span className="block text-xs font-normal text-slate-600">
+                  A guide only: real cut-offs change every year and by category.
+                </span>
+              )}
+            </p>
+          </div>
+        )}
+      </section>
 
       <section className="card mb-6" aria-labelledby="topicperf">
         <h2 id="topicperf" className="mb-3 text-lg font-semibold">
@@ -158,22 +202,31 @@ export default async function ResultPage({
             Answers & explanations
           </h2>
           <nav aria-label="Filter questions" className="flex gap-1 text-sm">
-            {[
-              ["", "All"],
-              ["correct", "Correct"],
-              ["incorrect", "Incorrect"],
-              ["unanswered", "Unanswered"],
-            ].map(([k, l]) => (
+            {(
+              [
+                ["all", "All"],
+                ["incorrect", "Incorrect"],
+                ["unanswered", "Unanswered"],
+                ["correct", "Correct"],
+              ] as const
+            ).map(([k, l]) => (
               <Link
                 key={k}
-                href={k ? `?filter=${k}` : "?"}
-                className={(filter ?? "") === k ? "btn-primary btn-sm" : "btn-secondary btn-sm"}
+                href={`?filter=${k}`}
+                aria-current={active === k ? "page" : undefined}
+                className={active === k ? "btn-primary btn-sm" : "btn-secondary btn-sm"}
               >
-                {l}
+                {l} ({filterCounts[k]})
               </Link>
             ))}
           </nav>
         </div>
+        {active === "incorrect" && !filter && (
+          <p className="mb-3 text-sm text-slate-600">
+            Showing the questions you got wrong first. Use the buttons above to see the rest.
+          </p>
+        )}
+        {questions.length === 0 && <p className="card text-sm text-slate-600">No questions in this group.</p>}
         <ol className="space-y-4">
           {questions.map((q) => (
             <li key={q.id} className="card">
@@ -203,9 +256,16 @@ export default async function ResultPage({
                   );
                 })}
               </ul>
-              <div className="mt-3 rounded-md bg-slate-50 p-3 text-sm text-slate-700">
-                <b>Explanation:</b> {q.explanation}
-              </div>
+              {q.isCorrect === true ? (
+                <details className="mt-3 rounded-md bg-slate-50 text-sm text-slate-700">
+                  <summary className="cursor-pointer px-3 py-2 font-medium text-brand-700">Show explanation</summary>
+                  <p className="px-3 pb-3">{q.explanation}</p>
+                </details>
+              ) : (
+                <div className="mt-3 rounded-md bg-slate-50 p-3 text-sm text-slate-700">
+                  <b>Explanation:</b> {q.explanation}
+                </div>
+              )}
               {bookmarks.has(q.id) && (
                 <div className="mt-3">
                   <BookmarkButton questionId={q.id} on={bookmarks.get(q.id)!} label={`question ${q.index + 1}`} />
@@ -215,6 +275,36 @@ export default async function ResultPage({
           ))}
         </ol>
       </section>
+    </div>
+  );
+}
+
+/** Correct / incorrect / unanswered as one stacked bar with a legend (replaces four separate tiles). */
+function AnswerSplit({ correct, incorrect, unanswered }: { correct: number; incorrect: number; unanswered: number }) {
+  const total = correct + incorrect + unanswered || 1;
+  const parts = [
+    { n: correct, label: "correct", bar: "bg-emerald-600" },
+    { n: incorrect, label: "incorrect", bar: "bg-red-500" },
+    { n: unanswered, label: "unanswered", bar: "bg-slate-300" },
+  ];
+  return (
+    <div>
+      <div className="flex h-3 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+        {parts.map((p) =>
+          p.n ? <div key={p.label} className={p.bar} style={{ width: `${(p.n / total) * 100}%` }} /> : null,
+        )}
+      </div>
+      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-700">
+        {parts.map((p) => (
+          <li key={p.label}>
+            <span className={`mr-1.5 inline-block h-2.5 w-2.5 rounded-full align-middle ${p.bar}`} aria-hidden="true" />
+            <b>{p.n}</b> {p.label}
+          </li>
+        ))}
+        <li className="text-slate-500">
+          {correct + incorrect} of {correct + incorrect + unanswered} attempted
+        </li>
+      </ul>
     </div>
   );
 }

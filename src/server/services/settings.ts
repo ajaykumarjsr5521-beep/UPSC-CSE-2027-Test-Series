@@ -16,6 +16,11 @@ export const SETTINGS = {
     integrityNotice: z.string().max(4000).default(""),
     defaultTabSwitchPolicy: z.enum(["TERMINATE", "LOG_ONLY"]).default("TERMINATE"),
   }),
+  /** Reference cut-off shown on full-length GS Paper I results (WI-035). Hidden while gs1Marks is null. */
+  cutoffs: z.object({
+    gs1Marks: z.number().min(0).max(200).nullable().default(null),
+    gs1Label: z.string().trim().min(1).max(120).default("Previous year's General category cut-off"),
+  }),
 } as const;
 export type SettingKey = keyof typeof SETTINGS;
 export type SettingValue<K extends SettingKey> = z.infer<(typeof SETTINGS)[K]>;

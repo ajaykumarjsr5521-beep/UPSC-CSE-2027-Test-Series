@@ -83,14 +83,23 @@ export function SubmitButton({
   children,
   className,
   pendingText,
+  pressed,
 }: {
   children: ReactNode;
   className?: string;
   pendingText?: string;
+  /** For toggle buttons: exposes the on/off state as aria-pressed. */
+  pressed?: boolean;
 }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className={className ?? "btn-primary"} disabled={pending} aria-busy={pending}>
+    <button
+      type="submit"
+      className={className ?? "btn-primary"}
+      disabled={pending}
+      aria-busy={pending}
+      aria-pressed={pressed}
+    >
       {pending ? (pendingText ?? "Working…") : children}
     </button>
   );
