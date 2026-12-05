@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { attachIntegrityGuards, type IntegrityEventType } from "./integrity";
+import { enterFullscreen, exitFullscreen, fullscreenSupported, isFullscreen, onFullscreenChange } from "./fullscreen";
 
 export type ExamQuestion = {
   id: string;
@@ -39,6 +40,9 @@ type SaveStatus = "saved" | "saving" | "error";
 
 const AUTOSAVE_MS = 5000;
 
+const subscribeFullscreen = (cb: () => void) => onFullscreenChange(document, cb);
+const noSubscribe = () => () => undefined;
+
 function fmtClock(ms: number) {
   const s = Math.max(0, Math.floor(ms / 1000));
   const h = Math.floor(s / 3600);
@@ -69,6 +73,19 @@ export default function ExamClient({ initial }: { initial: ExamState }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
+  // Fullscreen gate (SPEC-001 FR-11). Both snapshots are false on the server, so the gate appears after hydration.
+  const fsSupported = useSyncExternalStore(
+    noSubscribe,
+    () => fullscreenSupported(document),
+    () => false,
+  );
+  const inFullscreen = useSyncExternalStore(
+    subscribeFullscreen,
+    () => isFullscreen(document),
+    () => false,
+  );
+  const [fsFailed, setFsFailed] = useState(false);
+  const [fsEnteredOnce, setFsEnteredOnce] = useState(false);
 
   // The ref is the source of truth (includes per-question time); state mirrors it for rendering.
   const answersRef = useRef(answers);
@@ -111,6 +128,7 @@ export default function ExamClient({ initial }: { initial: ExamState }) {
 
   const goToResult = useCallback(() => {
     setPhase((p) => (p === "terminated" ? p : "done"));
+    exitFullscreen(document);
     router.replace(`/results/${initial.id}`);
   }, [router, initial.id]);
 
@@ -210,6 +228,7 @@ export default function ExamClient({ initial }: { initial: ExamState }) {
         }
         if (phaseRef.current !== "active") return;
         setPhase("terminated");
+        exitFullscreen(document);
         dirty.current.clear();
         void sendEvent(t, true).then(() => {
           setTimeout(() => router.replace(`/results/${initial.id}`), 4000);
@@ -240,6 +259,16 @@ export default function ExamClient({ initial }: { initial: ExamState }) {
       window.removeEventListener("pagehide", onUnload);
     };
   }, [flush]);
+
+  const requestFullscreen = async () => {
+    const ok = await enterFullscreen(document.documentElement);
+    if (ok) setFsEnteredOnce(true);
+    else {
+      setFsFailed(true);
+      setNotice("Your browser did not allow full screen, so the test continues in this window.");
+    }
+  };
+  const fsGate = initial.status === "IN_PROGRESS" && phase === "active" && fsSupported && !inFullscreen && !fsFailed;
 
   const update = (qid: string, patch: Partial<AnswerState>) => {
     tickTime();
@@ -454,6 +483,40 @@ export default function ExamClient({ initial }: { initial: ExamState }) {
           )}
         </aside>
       </div>
+
+      {fsGate && (
+        <div
+          className="fixed inset-0 z-30 flex items-center justify-center bg-slate-50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="fs-title"
+        >
+          <div className="card w-full max-w-md text-center">
+            <h2 id="fs-title" className="text-lg font-semibold">
+              {fsEnteredOnce ? "You left full screen" : "This test runs in full screen"}
+            </h2>
+            <p className="mt-3 text-sm text-slate-600">
+              {fsEnteredOnce
+                ? "Questions are hidden until you return to full screen. Your answers are saved and the timer is still running."
+                : "The test fills your whole screen so you can focus. Questions appear once you enter full screen."}
+            </p>
+            {!fsEnteredOnce && (
+              <p className="mt-3 text-sm font-medium text-emerald-800">Take a deep breath and relax. All the best!</p>
+            )}
+            {enforce && (
+              <p className="mt-3 rounded bg-red-50 p-2 text-xs text-red-800">
+                Switching to another tab, window or app, or minimising the browser, ends the test immediately.
+              </p>
+            )}
+            {deadline && remaining !== null && (
+              <p className="mt-3 font-mono text-sm text-slate-700">Time remaining {fmtClock(remaining)}</p>
+            )}
+            <button className="btn-primary mt-5" onClick={() => void requestFullscreen()} autoFocus>
+              {fsEnteredOnce ? "Return to full screen" : "Enter full screen and start"}
+            </button>
+          </div>
+        </div>
+      )}
 
       {confirmOpen && (
         <div

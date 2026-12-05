@@ -34,6 +34,7 @@ Ordered by priority, then by ID. Every work item file in this folder must appear
 
 | ID | Title | Completed |
 | --- | --- | --- |
+| [WI-030](WI-030-exam-in-full-screen.md) | Run the exam in full screen | 2026-12-05 |
 | [WI-027](WI-027-course-style-series-catalogue.md) | Course-style layout for the test series catalogue | 2026-12-04 |
 | [WI-028](WI-028-original-price-struck-through.md) | Show an original price struck through beside the price | 2026-12-04 |
 | [WI-000](WI-000-adopt-spec-driven-development.md) | Adopt spec-driven development, ADRs, work items and project memory | 2026-12-02 |

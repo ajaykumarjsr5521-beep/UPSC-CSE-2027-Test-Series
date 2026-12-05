@@ -10,6 +10,7 @@ import { Alert, Badge, PageHeader } from "@/components/ui";
 import { FORMAT_LABEL, DIFFICULTY_LABEL } from "@/lib/format";
 import { formatDateTime } from "@/lib/time";
 import { IntegrityPolicyText } from "@/components/IntegrityPolicy";
+import { LeaveTestDemo } from "@/components/exam/LeaveTestDemo";
 
 export const dynamic = "force-dynamic";
 
@@ -77,6 +78,7 @@ export default async function TestInstructionsPage({ params }: { params: Promise
           Exam integrity policy
         </h2>
         <IntegrityPolicyText policy={test.tabSwitchPolicy} />
+        {test.tabSwitchPolicy === "TERMINATE" && <LeaveTestDemo />}
         {rules.integrityNotice && (
           <p className="mt-3 whitespace-pre-line text-sm text-slate-700">{rules.integrityNotice}</p>
         )}
@@ -135,6 +137,15 @@ export default async function TestInstructionsPage({ params }: { params: Promise
       ) : (
         <ActionForm action={startAttemptAction} className="card space-y-4">
           <input type="hidden" name="testId" value={test.id} />
+          <div className="rounded-md bg-emerald-50 p-4 text-sm text-emerald-900">
+            <p className="font-semibold">Before you begin, take a breath</p>
+            <p className="mt-1">
+              Sit comfortably, keep water nearby, silence your phone and close other apps. You have prepared for this,
+              so stay calm, read each question carefully and don&apos;t panic over a tough one. Just move on and come
+              back to it.
+            </p>
+            <p className="mt-2 font-semibold">All the best! 🍀</p>
+          </div>
           <fieldset>
             <legend className="label">Mode</legend>
             <div className="space-y-2 text-sm">
@@ -159,7 +170,7 @@ export default async function TestInstructionsPage({ params }: { params: Promise
           </fieldset>
           <Checkbox
             name="consent"
-            label="I have read the instructions and the exam integrity policy, and I agree to follow them. I understand that in timed mode, leaving the exam page or window ends my attempt immediately."
+            label="I have read the instructions and the exam integrity policy, and I agree to follow them. I understand that the test opens in full screen and that, in timed mode, switching to another tab, window or app, or minimising the browser, ends my attempt immediately."
           />
           <SubmitButton pendingText="Starting…">Start test</SubmitButton>
         </ActionForm>

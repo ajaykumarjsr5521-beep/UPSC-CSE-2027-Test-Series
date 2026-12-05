@@ -2,9 +2,9 @@
 
 - Status: Implemented
 - Owner: Maintainers
-- Work items: WI-000
+- Work items: WI-000, WI-030
 - ADRs: ADR-0005, ADR-0009, ADR-0010
-- Last updated: 2026-12-02
+- Last updated: 2026-12-05
 
 ## Summary
 
@@ -34,6 +34,7 @@ A student starts a test in TIMED or PRACTICE mode, answers questions with autosa
 - FR-8: Other integrity events (copy, context menu, print, screenshot key, fullscreen exit) MUST only be logged. PRACTICE attempts and `LOG_ONLY` tests MUST never terminate.
 - FR-9: The `finalize-attempts` job MUST auto-submit expired TIMED attempts with reason `TIME_UP`.
 - FR-10: Results, keys and explanations MUST be released only after submission, to the owner or staff with `content.edit` or `support.manage`.
+- FR-11: While an attempt is in progress and the browser supports the Fullscreen API, the exam client MUST hide the questions behind a full-screen prompt until the student enters full screen, and MUST show the prompt again whenever they leave it. Leaving full screen is logged (`FULLSCREEN_EXIT`, FR-8) and does not terminate; the timer keeps running. If the browser lacks or refuses fullscreen, the exam MUST continue in the window. Blur within 1 s of a fullscreen change MUST NOT count as `WINDOW_BLUR`. The client MUST leave full screen when the attempt ends.
 
 ## Acceptance criteria
 
@@ -48,6 +49,7 @@ A student starts a test in TIMED or PRACTICE mode, answers questions with autosa
 | AC-7 | an expired TIMED attempt | `finalize-attempts` runs | it is submitted with `TIME_UP` | `attempts.test.ts: "expired timed attempts are auto-submitted with TIME_UP"` |
 | AC-8 | a TIMED attempt under `TERMINATE` | the page becomes hidden or the window blurs | the attempt is finalised with `TAB_SWITCH`, keeping saved answers | `attempts.test.ts: "terminates and auto-submits a TIMED attempt…"`, `"window blur also terminates…"` |
 | AC-9 | a PRACTICE attempt or a `LOG_ONLY` test | a hidden or blur event arrives, or an unknown event type | it is logged only, and unknown types are rejected | `attempts.test.ts: "does not terminate PRACTICE attempts or LOG_ONLY tests…"` |
+| AC-10 | an in-progress attempt in a browser with fullscreen | the student leaves full screen, then a blur follows within 1 s | `FULLSCREEN_EXIT` is logged, the blur is ignored, and a later blur still counts; entering fullscreen reports success or a refusal without throwing | `integrity.test.ts: "logs leaving fullscreen and ignores the brief blur…"`, `"fullscreen helpers (SPEC-001 FR-11)"` |
 
 ## Non-functional requirements
 
@@ -65,3 +67,4 @@ None.
 | Date | Change | By |
 | --- | --- | --- |
 | 2026-12-02 | Baseline spec written from existing code and tests | Maintainers |
+| 2026-12-05 | FR-11, AC-10: exam runs in full screen; questions hidden outside it (WI-030) | Maintainers |

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { attachIntegrityGuards } from "@/components/exam/integrity";
+import { enterFullscreen, exitFullscreen, fullscreenSupported, isFullscreen } from "@/components/exam/fullscreen";
 
 function setVisibility(state: "visible" | "hidden") {
   Object.defineProperty(document, "visibilityState", { configurable: true, get: () => state });
@@ -71,5 +72,58 @@ describe("exam integrity guards (tab-switch termination trigger)", () => {
     setVisibility("hidden");
     document.dispatchEvent(new Event("visibilitychange"));
     expect(onViolation).not.toHaveBeenCalled();
+  });
+
+  it("logs leaving fullscreen and ignores the brief blur around a fullscreen change", () => {
+    let t = 0;
+    const onViolation = vi.fn();
+    const onEvent = vi.fn();
+    cleanup = attachIntegrityGuards(window, document, {
+      onViolation,
+      onEvent,
+      blurGraceMs: 0,
+      fullscreenBlurGraceMs: 1000,
+      now: () => t,
+    });
+    t = 5000;
+    document.dispatchEvent(new Event("fullscreenchange"));
+    expect(onEvent).toHaveBeenCalledWith("FULLSCREEN_EXIT");
+    t = 5500;
+    window.dispatchEvent(new Event("blur"));
+    expect(onViolation).not.toHaveBeenCalled();
+    t = 7000;
+    window.dispatchEvent(new Event("blur"));
+    expect(onViolation).toHaveBeenCalledWith("WINDOW_BLUR");
+  });
+});
+
+describe("fullscreen helpers (SPEC-001 FR-11)", () => {
+  afterEach(() => {
+    Object.defineProperty(document, "fullscreenEnabled", { configurable: true, get: () => false });
+    Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => null });
+  });
+
+  it("reports support and enters fullscreen from the document element", async () => {
+    let fsEl: Element | null = null;
+    Object.defineProperty(document, "fullscreenEnabled", { configurable: true, get: () => true });
+    Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => fsEl });
+    const el = document.documentElement;
+    el.requestFullscreen = vi.fn(async () => {
+      fsEl = el;
+    });
+    expect(fullscreenSupported(document)).toBe(true);
+    expect(await enterFullscreen(el)).toBe(true);
+    expect(isFullscreen(document)).toBe(true);
+    document.exitFullscreen = vi.fn(async () => {
+      fsEl = null;
+    });
+    exitFullscreen(document);
+    expect(document.exitFullscreen).toHaveBeenCalled();
+  });
+
+  it("returns false instead of throwing when the browser refuses", async () => {
+    const el = document.documentElement;
+    el.requestFullscreen = vi.fn(() => Promise.reject(new TypeError("denied")));
+    expect(await enterFullscreen(el)).toBe(false);
   });
 });
