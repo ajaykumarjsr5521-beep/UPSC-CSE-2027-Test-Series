@@ -26,7 +26,7 @@ export function ScoreMeter({
           className={`h-4 rounded-full ${above ? "bg-emerald-500" : "bg-amber-400"}`}
           style={{ width: at(scoreX100) }}
         />
-        <div className="absolute -top-1 h-6 w-0.5 bg-slate-900" style={{ left: at(cutoffX100) }} />
+        <div className="absolute -top-1 h-6 w-0.5 bg-slate-900 theme-marker" style={{ left: at(cutoffX100) }} />
       </div>
       <div className="relative mt-1 h-4 text-[11px] text-slate-700" aria-hidden="true">
         <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: at(cutoffX100) }}>

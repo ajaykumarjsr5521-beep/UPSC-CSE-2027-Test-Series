@@ -11,8 +11,9 @@ const SAFFRON = "#ef8a1f";
  * default, because the product name always sits beside it.
  */
 export function ArjunaMark({
-  className,
-  ink = "#3730a3",
+  className = "",
+  // currentColor by default, so the mark follows text-brand-800 and turns light in the dark theme (WI-037).
+  ink = "currentColor",
   accent = SAFFRON,
   eye = "#ffffff",
 }: {
@@ -22,7 +23,7 @@ export function ArjunaMark({
   eye?: string;
 }) {
   return (
-    <svg viewBox="0 0 120 120" className={className} aria-hidden="true" focusable="false">
+    <svg viewBox="0 0 120 120" className={`text-brand-800 ${className}`} aria-hidden="true" focusable="false">
       <g opacity=".42">
         <path
           d="M12 62 Q60 110 108 62"
