@@ -20,12 +20,12 @@ export function NotesComingSoonCard() {
       <h2 id="notes-h" className="mt-2 text-lg font-semibold text-slate-900">
         Prelims notes
       </h2>
-      <p className="mt-1 text-sm text-slate-600">Revision notes for Prelims 2027, organised by format:</p>
-      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+      <p className="mt-1 text-sm text-slate-600">Revision notes for Prelims 2027, in these formats:</p>
+      {/* WI-036: compact chips, so a feature that isn't available yet doesn't fill the page. */}
+      <ul className="mt-3 flex flex-wrap gap-1.5">
         {NOTE_CATEGORIES.map((c) => (
-          <li key={c.name} className="rounded-md bg-slate-50 px-3 py-2">
-            <span className="block text-sm font-medium text-slate-800">{c.name}</span>
-            <span className="block text-xs text-slate-600">{c.detail}</span>
+          <li key={c.name} title={c.detail} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700">
+            {c.name}
           </li>
         ))}
       </ul>

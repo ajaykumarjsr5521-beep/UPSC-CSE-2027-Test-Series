@@ -1,6 +1,13 @@
+/** Whole rupees show without decimals (₹499); amounts with paise keep two (₹249.50), e.g. partial refunds. */
 export function formatPaise(paise: number, currency = "INR") {
   if (paise === 0) return "Free";
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 2 }).format(paise / 100);
+  const digits = paise % 100 === 0 ? 0 : 2;
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(paise / 100);
 }
 
 export const TAGLINE = "UPSC CSE 2027";

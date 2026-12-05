@@ -190,7 +190,7 @@ export default async function TestInstructionsPage({ params }: { params: Promise
       )}
       {access.ok && !inProgress && <StartJumpBar targetId="start" />}
       {test.currentVersion && (
-        <p className="mt-4 text-xs text-slate-400">
+        <p className="mt-4 text-xs text-slate-500">
           Content version {test.currentVersion.version} · Original sample questions
         </p>
       )}

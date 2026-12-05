@@ -134,7 +134,7 @@ export function LeaderboardView({
               {viewer && !viewerInTop && (
                 <>
                   <tr aria-hidden="true">
-                    <td colSpan={kind === "series" ? 6 : 5} className="text-center text-slate-400">
+                    <td colSpan={kind === "series" ? 6 : 5} className="text-center text-slate-500">
                       ⋯
                     </td>
                   </tr>

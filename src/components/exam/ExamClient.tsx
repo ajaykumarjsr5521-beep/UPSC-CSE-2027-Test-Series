@@ -469,7 +469,7 @@ export default function ExamClient({ initial }: { initial: ExamState }) {
               </button>
             </div>
           </div>
-          <p className="mt-4 hidden text-xs text-slate-400 lg:block">
+          <p className="mt-4 hidden text-xs text-slate-500 lg:block">
             Shortcuts: <kbd>A</kbd>–<kbd>D</kbd> choose · <kbd>←</kbd> <kbd>→</kbd> move · <kbd>M</kbd> mark for review
           </p>
         </section>

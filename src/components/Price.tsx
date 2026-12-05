@@ -32,7 +32,7 @@ export function Price({
       </span>
       {was && (
         <>
-          <s className="text-sm font-normal text-slate-400">
+          <s className="text-sm font-normal text-slate-500">
             <span className="sr-only">Original price </span>
             {formatPaise(was, currency)}
           </s>
