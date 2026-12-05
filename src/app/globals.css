@@ -19,6 +19,23 @@ body {
   color: #0f172a;
 }
 
+/*
+ * Layout guards for phones (WI-032).
+ * Grid items may shrink below their content's width. Without this, a single implicit grid column grows
+ * to fit its widest child (a table inside overflow-x-auto, a long title) and the whole page scrolls sideways
+ * on phones. In the base layer, so min-w-* utilities still win.
+ */
+@layer base {
+  .grid > * {
+    min-width: 0;
+  }
+  /* Keep absolutely positioned children (e.g. .sr-only labels in wide tables) inside the scroll box,
+     or they stretch the page sideways on phones. */
+  :where(.overflow-x-auto, .overflow-auto) {
+    position: relative;
+  }
+}
+
 /* Visible keyboard focus everywhere */
 :focus-visible {
   outline: 3px solid #6366f1;

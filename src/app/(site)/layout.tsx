@@ -3,71 +3,19 @@ import { getCurrentUser } from "@/server/auth/current";
 import { can } from "@/server/auth/permissions";
 import { PRODUCT_NAME } from "@/lib/format";
 import { BrandLockup } from "@/components/Brand";
-import { logoutAction } from "@/app/actions/auth";
+import { SiteNav } from "@/components/nav/SiteNav";
 import { countUnreadNotifications } from "@/server/queries/student-pages";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   const unread = user ? await countUnreadNotifications(user.id) : 0;
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className={`flex min-h-screen flex-col ${user ? "pb-16 md:pb-0" : ""}`}>
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <Link href="/" aria-label={`${PRODUCT_NAME} home`}>
-            <BrandLockup />
-          </Link>
-          <nav aria-label="Main" className="flex flex-wrap items-center gap-1 text-sm">
-            <Link className="btn-ghost" href="/series">
-              Test series
-            </Link>
-            {user ? (
-              <>
-                <Link className="btn-ghost" href="/dashboard">
-                  Dashboard
-                </Link>
-                <Link className="btn-ghost" href="/study-plan">
-                  Study plan
-                </Link>
-                <Link className="btn-ghost" href="/notebook">
-                  Notebook
-                </Link>
-                <Link className="btn-ghost" href="/analytics">
-                  Analysis
-                </Link>
-                <Link
-                  className="btn-ghost"
-                  href="/notifications"
-                  aria-label={`Notifications${unread ? ` (${unread} unread)` : ""}`}
-                >
-                  Alerts
-                  {unread > 0 && <span className="rounded-full bg-red-600 px-1.5 text-xs text-white">{unread}</span>}
-                </Link>
-                <Link className="btn-ghost" href="/profile">
-                  Profile
-                </Link>
-                {can(user.role, "admin.access") && (
-                  <Link className="btn-secondary btn-sm" href="/admin">
-                    Admin
-                  </Link>
-                )}
-                <form action={logoutAction}>
-                  <button className="btn-ghost" type="submit">
-                    Sign out
-                  </button>
-                </form>
-              </>
-            ) : (
-              <>
-                <Link className="btn-ghost" href="/login">
-                  Sign in
-                </Link>
-                <Link className="btn-primary" href="/register">
-                  Create free account
-                </Link>
-              </>
-            )}
-          </nav>
-        </div>
+        <SiteNav
+          brand={<BrandLockup />}
+          user={user ? { name: user.displayName || user.name, unread, isStaff: can(user.role, "admin.access") } : null}
+        />
         {user && !user.emailVerified && (
           <div className="bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">
             Please verify your email to attempt tests and enroll.{" "}

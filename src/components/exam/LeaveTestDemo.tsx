@@ -51,7 +51,7 @@ export function LeaveTestDemo() {
       className="ltd my-4 rounded-lg border border-slate-200 bg-slate-50 p-3"
       aria-label="Animation: in a timed test, pressing Alt+Tab to switch to another tab or window, or minimising the browser, ends the test and submits it automatically."
     >
-      <div className="grid gap-3 sm:grid-cols-2" aria-hidden="true">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3" aria-hidden="true">
         <div>
           <div className="relative aspect-[16/10] overflow-hidden rounded-md border-4 border-slate-800 bg-slate-800">
             <ExamScreen />
@@ -64,7 +64,9 @@ export function LeaveTestDemo() {
             <Ended />
           </div>
           <p className="mt-2 text-xs font-semibold text-slate-800">Switching tab, window or app</p>
-          <p className="text-xs text-slate-600">Alt+Tab, clicking another window, or opening a notification.</p>
+          <p className="hidden text-xs text-slate-600 sm:block">
+            Alt+Tab, clicking another window, or opening a notification.
+          </p>
         </div>
         <div>
           <div className="relative aspect-[16/10] overflow-hidden rounded-md border-4 border-slate-800 bg-sky-900">
@@ -76,7 +78,9 @@ export function LeaveTestDemo() {
             <Ended />
           </div>
           <p className="mt-2 text-xs font-semibold text-slate-800">Minimising the browser</p>
-          <p className="text-xs text-slate-600">The minimise button, Win+D, ⌘+M, or going to the home screen.</p>
+          <p className="hidden text-xs text-slate-600 sm:block">
+            The minimise button, Win+D, ⌘+M, or going to the home screen.
+          </p>
         </div>
       </div>
       <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">

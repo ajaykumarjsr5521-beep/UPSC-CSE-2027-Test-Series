@@ -44,6 +44,10 @@ Short, dated entries. Format: **area — lesson** (date). Then why it matters an
 - **logs — Next.js prints uncaught errors before our scrubber sees them** (2026-12-03). `onRequestError` adds a scrubbed JSON line but doesn't replace Next's own output. Keep secrets out of `Error` messages at the source (ADR-0014).
 - **prisma — `errorFormat: "minimal"` does not hide query arguments** (2026-12-03). It is already the production default and only drops the code location; `PrismaClientValidationError` still prints the whole query. `src/server/log.ts` strips it, and Prisma's own `log` is off in production. Log through `logEvent`/`logUnexpected`, not `console`.
 
+## UI and layout
+
+- **ui — phone overflow comes from grids and sr-only labels** (2026-12-05). A grid with no base `grid-cols-*` sizes its one column to the widest child, and `.sr-only` spans (absolutely positioned) escape an unpositioned `overflow-x-auto` box. Both made pages scroll sideways at 390 px. `globals.css` now sets `min-width: 0` on grid children and `position: relative` on scroll boxes. Check `document.documentElement.scrollWidth` at 390 px after layout changes.
+
 ## Tooling and docs
 
 - **tests — `server-only` throws under Vitest** (2026-12-02). Modules in `src/server/queries/*` import `server-only`. Tests that import them must start with `vi.mock("server-only", () => ({}))`. Don't remove the `server-only` import to make a test pass.

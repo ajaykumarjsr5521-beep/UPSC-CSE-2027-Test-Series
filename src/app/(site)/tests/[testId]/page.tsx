@@ -11,6 +11,8 @@ import { FORMAT_LABEL, DIFFICULTY_LABEL } from "@/lib/format";
 import { formatDateTime } from "@/lib/time";
 import { IntegrityPolicyText } from "@/components/IntegrityPolicy";
 import { LeaveTestDemo } from "@/components/exam/LeaveTestDemo";
+import { KeyRules } from "@/components/exam/KeyRules";
+import { StartJumpBar } from "@/components/exam/StartJumpBar";
 
 export const dynamic = "force-dynamic";
 
@@ -74,14 +76,23 @@ export default async function TestInstructionsPage({ params }: { params: Promise
       </section>
 
       <section className="card mb-6 border-red-200" aria-labelledby="integrity">
-        <h2 id="integrity" className="mb-2 text-lg font-semibold">
-          Exam integrity policy
+        <h2 id="integrity" className="mb-3 text-lg font-semibold">
+          Exam rules at a glance
         </h2>
-        <IntegrityPolicyText policy={test.tabSwitchPolicy} />
+        <KeyRules policy={test.tabSwitchPolicy} />
         {test.tabSwitchPolicy === "TERMINATE" && <LeaveTestDemo />}
-        {rules.integrityNotice && (
-          <p className="mt-3 whitespace-pre-line text-sm text-slate-700">{rules.integrityNotice}</p>
-        )}
+        <details className="group mt-2 rounded-md border border-slate-200">
+          <summary className="cursor-pointer list-none px-3 py-2 text-sm font-medium text-brand-700 hover:bg-slate-50">
+            <span className="group-open:hidden">Read the full exam integrity policy ▾</span>
+            <span className="hidden group-open:inline">Hide the full policy ▴</span>
+          </summary>
+          <div className="border-t border-slate-200 p-3">
+            <IntegrityPolicyText policy={test.tabSwitchPolicy} />
+            {rules.integrityNotice && (
+              <p className="mt-3 whitespace-pre-line text-sm text-slate-700">{rules.integrityNotice}</p>
+            )}
+          </div>
+        </details>
       </section>
 
       {!access.ok ? (
@@ -135,46 +146,49 @@ export default async function TestInstructionsPage({ params }: { params: Promise
           </Link>
         </div>
       ) : (
-        <ActionForm action={startAttemptAction} className="card space-y-4">
-          <input type="hidden" name="testId" value={test.id} />
-          <div className="rounded-md bg-emerald-50 p-4 text-sm text-emerald-900">
-            <p className="font-semibold">Before you begin, take a breath</p>
-            <p className="mt-1">
-              Sit comfortably, keep water nearby, silence your phone and close other apps. You have prepared for this,
-              so stay calm, read each question carefully and don&apos;t panic over a tough one. Just move on and come
-              back to it.
-            </p>
-            <p className="mt-2 font-semibold">All the best! 🍀</p>
-          </div>
-          <fieldset>
-            <legend className="label">Mode</legend>
-            <div className="space-y-2 text-sm">
-              <label className="flex items-start gap-2">
-                <input type="radio" name="mode" value="TIMED" defaultChecked className="mt-1" />
-                <span>
-                  <b>Timed exam</b> — countdown timer, auto-submit at time-up, integrity rules enforced.{" "}
-                  {priorTimed === 0
-                    ? "Your first timed attempt counts for the leaderboard."
-                    : "Leaderboards use only your first timed attempt."}
-                </span>
-              </label>
-              {test.allowPractice && (
+        <div id="start" className="scroll-mt-4">
+          <ActionForm action={startAttemptAction} className="card space-y-4">
+            <input type="hidden" name="testId" value={test.id} />
+            <div className="rounded-md bg-emerald-50 p-4 text-sm text-emerald-900">
+              <p className="font-semibold">Before you begin, take a breath</p>
+              <p className="mt-1">
+                Sit comfortably, keep water nearby, silence your phone and close other apps. You have prepared for this,
+                so stay calm, read each question carefully and don&apos;t panic over a tough one. Just move on and come
+                back to it.
+              </p>
+              <p className="mt-2 font-semibold">All the best! 🍀</p>
+            </div>
+            <fieldset>
+              <legend className="label">Mode</legend>
+              <div className="space-y-2 text-sm">
                 <label className="flex items-start gap-2">
-                  <input type="radio" name="mode" value="PRACTICE" className="mt-1" />
+                  <input type="radio" name="mode" value="TIMED" defaultChecked className="mt-1" />
                   <span>
-                    <b>Practice</b> — untimed, not ranked. Leaving the page is recorded but does not end the attempt.
+                    <b>Timed exam</b> — countdown timer, auto-submit at time-up, integrity rules enforced.{" "}
+                    {priorTimed === 0
+                      ? "Your first timed attempt counts for the leaderboard."
+                      : "Leaderboards use only your first timed attempt."}
                   </span>
                 </label>
-              )}
-            </div>
-          </fieldset>
-          <Checkbox
-            name="consent"
-            label="I have read the instructions and the exam integrity policy, and I agree to follow them. I understand that the test opens in full screen and that, in timed mode, switching to another tab, window or app, or minimising the browser, ends my attempt immediately."
-          />
-          <SubmitButton pendingText="Starting…">Start test</SubmitButton>
-        </ActionForm>
+                {test.allowPractice && (
+                  <label className="flex items-start gap-2">
+                    <input type="radio" name="mode" value="PRACTICE" className="mt-1" />
+                    <span>
+                      <b>Practice</b> — untimed, not ranked. Leaving the page is recorded but does not end the attempt.
+                    </span>
+                  </label>
+                )}
+              </div>
+            </fieldset>
+            <Checkbox
+              name="consent"
+              label="I have read the instructions and the exam integrity policy, and I agree to follow them. I understand that the test opens in full screen and that, in timed mode, switching to another tab, window or app, or minimising the browser, ends my attempt immediately."
+            />
+            <SubmitButton pendingText="Starting…">Start test</SubmitButton>
+          </ActionForm>
+        </div>
       )}
+      {access.ok && !inProgress && <StartJumpBar targetId="start" />}
       {test.currentVersion && (
         <p className="mt-4 text-xs text-slate-400">
           Content version {test.currentVersion.version} · Original sample questions
