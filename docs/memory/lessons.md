@@ -10,6 +10,10 @@ Short, dated entries. Format: **area — lesson** (date). Then why it matters an
 - **integrity — blur has a grace period on start** (2026-12-02). The integrity guard ignores `blur` for `blurGraceMs` (default 1500 ms) after mount, because browser prompts and focus shifts during load caused false terminations. Keep the grace period when refactoring `src/components/exam/integrity.ts`.
 - **exam client — fullscreen needs a click, and Esc always wins** (2026-12-05). `requestFullscreen` only works inside a user gesture, so the exam shows a "Enter full screen" button rather than entering on load; a reload or resume shows it again. Students can always leave with Esc, and iPhone Safari has no page fullscreen at all, so the gate hides questions instead of terminating, and is skipped when unsupported or refused (SPEC-001 FR-11).
 
+## Auth and sessions
+
+- **auth — the cookie must be refreshed, not just the session row** (2026-12-05). `validateSessionToken` slides the DB expiry, but server components cannot set cookies, so the cookie's Max-Age used to lapse 30 days after login. `src/proxy.ts` now re-issues it on page GETs (ADR-0016). Keep it GET-only: a Set-Cookie from the proxy on a POST could overwrite a logout.
+
 ## Payments
 
 - **payments — the sandbox is the test double, not a mock** (2026-12-02). Integration tests drive the real `applyProviderPayment` path through the HMAC-signed sandbox provider. Add new payment tests the same way. Don't stub `applyProviderPayment`.

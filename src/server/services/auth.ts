@@ -101,7 +101,7 @@ export async function register(input: unknown, ctx: { ip: string; userAgent?: st
   });
   await audit({ actorId: user.id, action: "user.register", entityType: "User", entityId: user.id });
   await sendVerificationEmail(user.id);
-  const session = await createSession(user.id, ctx.userAgent);
+  const session = await createSession(user.id, user.role, ctx.userAgent);
   return { user, session };
 }
 
@@ -123,7 +123,7 @@ export async function login(input: unknown, ctx: { ip: string; userAgent?: strin
     throw new AppError("FORBIDDEN", "This account is suspended. Please contact support.");
   if (user.status === "DELETED") throw generic;
   await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
-  const session = await createSession(user.id, ctx.userAgent);
+  const session = await createSession(user.id, user.role, ctx.userAgent);
   return { user, session };
 }
 

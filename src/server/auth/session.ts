@@ -2,8 +2,13 @@ import type { Role, UserStatus } from "@/generated/prisma/client";
 import { prisma } from "../db";
 import { randomToken, sha256 } from "./crypto";
 
-export const SESSION_COOKIE = "uts_session";
-export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+export { SESSION_COOKIE } from "./cookie";
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Sliding server-side expiry for students (ADR-0016). */
+export const SESSION_TTL_MS = 30 * DAY_MS;
+/** Staff (support, editor, admin) stay signed in while they keep using the site (ADR-0016). */
+export const STAFF_SESSION_TTL_MS = 365 * DAY_MS;
+export const sessionTtlMs = (role: Role) => (role === "STUDENT" ? SESSION_TTL_MS : STAFF_SESSION_TTL_MS);
 const TOUCH_INTERVAL_MS = 60 * 60 * 1000;
 
 export type SessionUser = {
@@ -18,9 +23,9 @@ export type SessionUser = {
   sessionId: string;
 };
 
-export async function createSession(userId: string, userAgent?: string | null) {
+export async function createSession(userId: string, role: Role, userAgent?: string | null) {
   const token = randomToken(32);
-  const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+  const expiresAt = new Date(Date.now() + sessionTtlMs(role));
   // Only the hash of the token is stored; a database leak does not yield usable cookies.
   await prisma.session.create({
     data: { id: sha256(token), userId, expiresAt, userAgent: userAgent?.slice(0, 200) ?? null },
@@ -46,7 +51,7 @@ export async function validateSessionToken(token: string | undefined | null): Pr
   }
   if (now - session.lastSeenAt.getTime() > TOUCH_INTERVAL_MS) {
     await prisma.session
-      .update({ where: { id }, data: { lastSeenAt: new Date(now), expiresAt: new Date(now + SESSION_TTL_MS) } })
+      .update({ where: { id }, data: { lastSeenAt: new Date(now), expiresAt: new Date(now + sessionTtlMs(u.role)) } })
       .catch(() => undefined);
   }
   return {

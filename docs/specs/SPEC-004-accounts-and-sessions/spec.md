@@ -2,9 +2,9 @@
 
 - Status: Implemented
 - Owner: Maintainers
-- Work items: WI-000, WI-014, WI-022
-- ADRs: ADR-0004, ADR-0008, ADR-0011
-- Last updated: 2026-12-03 (rev 3)
+- Work items: WI-000, WI-014, WI-022, WI-031
+- ADRs: ADR-0016, ADR-0008, ADR-0011
+- Last updated: 2026-12-05 (rev 4)
 
 ## Summary
 
@@ -28,6 +28,7 @@ Email and password accounts with verification, password reset, revocable databas
 - FR-8: Account deletion: the user requests it (password-confirmed) and may cancel; an admin processes it, which anonymises the user; deletes sessions, tokens, notifications, schedule subscriptions and the mistake notebook; replaces the text of the user's support requests and of every reply in them; and removes the user's address and message data from the email log, stopping unsent emails. The deletion confirmation is still sent. Orders are retained for tax records.
 - FR-10: Registration MUST store when the user accepted the terms, which terms version (`TERMS_VERSION` in `src/lib/legal.ts`) and when they confirmed their age.
 - FR-11: The daily `cleanup` job MUST remove recipient addresses and message data from sent or failed emails older than 90 days (`EMAIL_LOG_DAYS`), leaving unsent emails alone.
+- FR-12: Sessions MUST slide on use for 30 days for students and 365 days for staff (support, editor, admin). The session cookie MUST outlive the database session and be re-issued on page GETs, so an active user is never signed out by the cookie expiring; the database session alone decides validity.
 - FR-9: Field errors, on these and all other forms, MUST use plain language. They MUST NOT show type names, "nan", "enum" or other developer wording. What counts as valid is unchanged.
 
 ## Acceptance criteria
@@ -45,11 +46,12 @@ Email and password accounts with verification, password reset, revocable databas
 | AC-10 | valid registration input | the user registers | the acceptance time, terms version and age-confirmation time are stored | `auth.test.ts: "registers, stores only a password hash…"` |
 | AC-11 | a user with support requests (and another user's request with similar text) | their deletion is processed | their support subject, message and replies read `[removed]`, no email-log row keeps their address except the queued confirmation, and other users' requests are unchanged | `auth.test.ts: "account deletion removes support text and the email log…"` |
 | AC-12 | sent, recent and unsent emails | the cleanup job runs twice | only finished emails older than 90 days lose their address, and the second run changes nothing | `auth.test.ts: "the cleanup job removes addresses from old finished emails only"` |
+| AC-13 | an admin and a student log in | the admin returns after 200 idle days; the student's session has passed its expiry; any signed-in page GET is served | the admin is still signed in and the expiry slides to 365 days, the student is signed out, and the cookie is re-issued with a 400-day max-age (never on POST) | `auth.test.ts: "staff sessions slide for a year, student sessions for 30 days"`, `session-cookie-proxy.test.ts` |
 | AC-9 | missing, mistyped, too short, too long or unknown values | any form schema is validated | every field error is in plain language | `validation-messages.test.ts`, `validation-contract.test.ts` |
 
 ## Non-functional requirements
 
-- Sessions: 256-bit tokens, SHA-256 hashed at rest, httpOnly, SameSite=Lax, Secure in production, 30-day sliding expiry.
+- Sessions: 256-bit tokens, SHA-256 hashed at rest, httpOnly, SameSite=Lax, Secure in production; sliding expiry of 30 days (students) or 365 days (staff), cookie refreshed on visits (ADR-0016).
 - CSRF: SameSite cookies, Origin checks on JSON endpoints, and Next.js server-action origin checks.
 - Privacy: data minimisation per `docs/SECURITY.md`; logs never contain passwords or tokens.
 
@@ -64,3 +66,4 @@ None.
 | 2026-12-02 | Baseline spec written from existing code and tests | Maintainers |
 | 2026-12-03 | Added FR-9 and AC-9: plain-language field errors (WI-014) | Maintainers |
 | 2026-12-03 | Rev 3: 18+ confirmation and proof of consent (FR-1, FR-10, AC-2, AC-10); fuller deletion (FR-8, AC-11); email-log pruning (FR-11, AC-12) (WI-022) | Maintainers |
+| 2026-12-05 | Rev 4: role-based session lifetime and refreshed cookie (FR-12, AC-13); ADR-0016 supersedes ADR-0004 (WI-031) | Maintainers |

@@ -2,7 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { SESSION_COOKIE, SESSION_TTL_MS, validateSessionToken, type SessionUser } from "./session";
+import { validateSessionToken, type SessionUser } from "./session";
+import { SESSION_COOKIE, sessionCookieOptions } from "./cookie";
 import { can, type Permission } from "./permissions";
 import { AppError } from "../errors";
 
@@ -14,13 +15,7 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
 
 export async function setSessionCookie(token: string) {
   const store = await cookies();
-  store.set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: Math.floor(SESSION_TTL_MS / 1000),
-  });
+  store.set(SESSION_COOKIE, token, sessionCookieOptions());
 }
 
 export async function clearSessionCookie() {
