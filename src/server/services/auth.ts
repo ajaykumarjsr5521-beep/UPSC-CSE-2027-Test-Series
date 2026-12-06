@@ -34,7 +34,7 @@ export const registerSchema = z.object({
 });
 
 const TOKEN_TTL: Record<AuthTokenType, number> = {
-  EMAIL_VERIFY: 24 * 3600 * 1000,
+  EMAIL_VERIFY: 5 * 60 * 1000, // 5 minutes (maintainer, WI-038)
   PASSWORD_RESET: 3600 * 1000,
 };
 
@@ -134,7 +134,8 @@ export async function verifyEmail(rawToken: string) {
 }
 
 export async function resendVerification(userId: string) {
-  await rateLimit(`verify-resend:${userId}`, 3, 3600);
+  // 6 an hour: with 5-minute links, a student may need a few tries.
+  await rateLimit(`verify-resend:${userId}`, 6, 3600);
   await sendVerificationEmail(userId);
 }
 

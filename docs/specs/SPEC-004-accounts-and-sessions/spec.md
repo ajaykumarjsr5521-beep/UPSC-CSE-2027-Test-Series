@@ -2,9 +2,9 @@
 
 - Status: Implemented
 - Owner: Maintainers
-- Work items: WI-000, WI-014, WI-022, WI-031
+- Work items: WI-000, WI-014, WI-022, WI-031, WI-038
 - ADRs: ADR-0016, ADR-0008, ADR-0011
-- Last updated: 2026-12-05 (rev 4)
+- Last updated: 2026-12-06 (rev 4)
 
 ## Summary
 
@@ -21,7 +21,7 @@ Email and password accounts with verification, password reset, revocable databas
 - FR-1: Registration MUST store only an argon2id hash, create a session, and queue a verification email. It requires terms consent, confirmation that the user is 18 or older, a unique email and a strong password, and returns field errors otherwise.
 - FR-2: Login failures MUST return the same generic error for a wrong password or an unknown email, with timing equalised.
 - FR-3: Login MUST be rate-limited per IP and per email (limits in `docs/API.md`).
-- FR-4: Verification tokens (24 h) and reset tokens (1 h) MUST be single-use, stored hashed, and valid only for their own purpose.
+- FR-4: Verification tokens (5 min) and reset tokens (1 h) MUST be single-use, stored hashed, and valid only for their own purpose.
 - FR-5: Password reset or change, suspension and role change MUST revoke all of the user's sessions.
 - FR-6: Only admins may change roles, and the last admin MUST NOT be demoted.
 - FR-7: Permissions follow the role matrix in `src/server/auth/permissions.ts`. Students have no admin permissions; support can't edit content, refund or manage users; editors manage content but not money or users.
@@ -67,3 +67,4 @@ None.
 | 2026-12-03 | Added FR-9 and AC-9: plain-language field errors (WI-014) | Maintainers |
 | 2026-12-03 | Rev 3: 18+ confirmation and proof of consent (FR-1, FR-10, AC-2, AC-10); fuller deletion (FR-8, AC-11); email-log pruning (FR-11, AC-12) (WI-022) | Maintainers |
 | 2026-12-05 | Rev 4: role-based session lifetime and refreshed cookie (FR-12, AC-13); ADR-0016 supersedes ADR-0004 (WI-031) | Maintainers |
+| 2026-12-06 | FR-4: email verification links last 5 minutes, not 24 hours (WI-038) | Maintainers |

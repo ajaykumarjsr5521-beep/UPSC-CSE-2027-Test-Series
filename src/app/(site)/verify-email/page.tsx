@@ -61,7 +61,7 @@ export default async function VerifyEmailPage({
       ) : user ? (
         <div className="card">
           <p className="mb-3 text-sm text-slate-700">
-            We sent a verification link to <b>{user.email}</b>. Links expire after 24 hours.
+            We sent a verification link to <b>{user.email}</b>. Links expire after 5 minutes.
           </p>
           <ActionForm action={resendVerificationAction}>
             <SubmitButton pendingText="Sending…">Resend verification email</SubmitButton>

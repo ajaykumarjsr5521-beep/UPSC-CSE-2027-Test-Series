@@ -7,7 +7,9 @@ describe("verify-email template (WI-038)", () => {
     const m = renderEmail("verify-email", { name: "Asha", link });
     expect(m.html).toContain(`href="${link}"`);
     expect(m.html).not.toContain("Or paste this link");
+    expect(m.html).not.toContain("expires");
     expect(m.html.split(link)).toHaveLength(2); // the URL appears once: in the button
     expect(m.text).toContain(link);
+    expect(m.text).toContain("5 minutes");
   });
 });

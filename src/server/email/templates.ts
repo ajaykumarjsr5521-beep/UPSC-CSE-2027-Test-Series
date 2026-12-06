@@ -35,10 +35,10 @@ export function renderEmail<T extends TemplateName>(template: T, p: EmailTemplat
     case "verify-email":
       return {
         subject: `Verify your email — ${PRODUCT_NAME}`,
-        text: `Hi ${d.name},\nVerify your email: ${d.link}\nThis link expires in 24 hours.`,
+        text: `Hi ${d.name},\nVerify your email: ${d.link}\nThis link expires in 5 minutes.`,
         html: layout(
           "Verify your email",
-          `${hi}<p>Confirm your email address to start attempting tests.</p>${button(String(d.link), "Verify email")}<p>This link expires in 24 hours.</p>`,
+          `${hi}<p>Confirm your email address to start attempting tests.</p>${button(String(d.link), "Verify email")}`,
         ),
       };
     case "password-reset":
