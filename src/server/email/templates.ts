@@ -24,8 +24,9 @@ function layout(title: string, bodyHtml: string) {
 </div></body></html>`;
 }
 
+// The HTML part shows only the button (maintainer's choice, WI-038); the plain-text part still carries the full link.
 const button = (href: string, label: string) =>
-  `<p><a href="${esc(href)}" style="background:#4338ca;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;display:inline-block">${esc(label)}</a></p><p style="font-size:12px;color:#6b7280">Or paste this link: ${esc(href)}</p>`;
+  `<p><a href="${esc(href)}" style="background:#4338ca;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;display:inline-block">${esc(label)}</a></p>`;
 
 export function renderEmail<T extends TemplateName>(template: T, p: EmailTemplates[T]) {
   const d = p as Record<string, unknown> & { name: string };

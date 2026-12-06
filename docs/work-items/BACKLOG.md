@@ -34,6 +34,7 @@ Ordered by priority, then by ID. Every work item file in this folder must appear
 
 | ID | Title | Completed |
 | --- | --- | --- |
+| [WI-038](WI-038-verify-email-banner-and-email-link.md) | Verification banner goes away after verifying; email shows only the button | 2026-12-06 |
 | [WI-037](WI-037-dark-mode.md) | Dark mode with a System / Light / Dark switch | 2026-12-05 |
 | [WI-036](WI-036-ui-polish-prices-names-contrast.md) | UI polish: whole-rupee prices, consistent names, readable grey text, smaller Notes card | 2026-12-05 |
 | [WI-035](WI-035-dashboard-next-up-and-clearer-results.md) | Dashboard "Next up" card and clearer results with a cut-off line | 2026-12-05 |
